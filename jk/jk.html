@@ -17,11 +17,16 @@
             color: #e8e8e8;
             display: flex;
             justify-content: center;
-            min-height: 100vh;
+            height: 100vh;
+            overflow: hidden; /* 页面本身不滚动，左右两栏各自滚动 */
         }
         .container {
             max-width: 480px;
             width: 100%;
+            height: 100%;
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
             background: #1e1e1e;
             border-radius: 24px;
             padding: 20px 16px 28px;
@@ -118,86 +123,102 @@
             font-size: 12px;
         }
 
+        /* ============ 主操作区：上传 + 提取筛选（高频点击，重点突出） ============ */
+        .main-actions {
+            display: flex;
+            align-items: stretch;
+            gap: 10px;
+            margin-top: 10px;
+        }
         .upload-area {
+            flex: 1 1 auto;
             display: flex;
             align-items: center;
-            gap: 12px;
-            background: #1a1a1a;
-            border-radius: 40px;
-            padding: 6px 12px 6px 16px;
-            border: 1px solid #333;
-            transition: border-color 0.2s;
+            justify-content: center;
+            gap: 8px;
+            min-height: 50px;
+            padding: 0 14px;
+            background: #17202e;
+            border: 2px dashed #35507d;
+            border-radius: 14px;
             cursor: pointer;
+            transition: all 0.18s ease;
+            min-width: 0;
         }
-        .upload-area:hover { border-color: #4b8bf7; }
-        .upload-area .upload-icon { font-size: 20px; line-height: 1; }
+        .upload-area:hover {
+            border-color: #4b8bf7;
+            background: #1c2941;
+        }
+        .upload-area .upload-icon { font-size: 20px; line-height: 1; flex-shrink: 0; }
         .upload-area .upload-text {
-            font-size: 14px;
-            color: #b0b0b0;
-            font-weight: 500;
+            font-size: 15px;
+            color: #8fbaff;
+            font-weight: 700;
             white-space: nowrap;
-        }
-        .upload-area .upload-status {
-            font-size: 13px;
-            color: #4b8bf7;
-            font-weight: 500;
-            margin-left: auto;
-            white-space: nowrap;
-            max-width: 120px;
             overflow: hidden;
             text-overflow: ellipsis;
+            min-width: 0;
         }
-        .upload-area .upload-status.success { color: #70d090; }
-        .upload-area .upload-status.error { color: #f07070; }
         .upload-area input[type="file"] { display: none; }
 
-        .action-bar {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            margin-top: 12px;
-            gap: 10px;
-        }
-        .btn-group {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-        }
-        .btn {
-            padding: 7px 14px;
-            border-radius: 40px;
-            font-weight: 600;
-            font-size: 13px;
+        /* 提取筛选：主按钮，最大最亮 */
+        .btn-main {
+            flex: 0 0 auto;
+            min-height: 50px;
+            padding: 0 22px;
             border: none;
-            cursor: pointer;
-            transition: all 0.15s ease;
-            background: #333;
-            color: #e8e8e8;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #1e8e3e, #23a34a);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            letter-spacing: 0.3px;
             white-space: nowrap;
-            flex-shrink: 0;
+            cursor: pointer;
+            box-shadow: 0 3px 10px rgba(30, 142, 62, 0.35);
+            transition: all 0.15s ease;
         }
-        .btn-danger { background: #5a1a1a; color: #fca5a5; }
-        .btn-danger:hover { background: #7a1a1a; }
-        .btn-success { background: #1e8e3e; color: #fff; }
-        .btn-success:hover { background: #166b2f; }
+        .btn-main:hover { filter: brightness(1.12); box-shadow: 0 4px 14px rgba(30, 142, 62, 0.5); }
+        .btn-main:active { transform: scale(0.98); }
+
+        /* ============ 弱化按钮行（数据条下方） ============ */
+        .extra-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 16px;
+            padding: 0 4px;
+            margin: -6px 0 12px;
+        }
+        .link-btn {
+            background: none;
+            border: none;
+            padding: 2px 0;
+            font-size: 12px;
+            color: #6b6b6b;
+            font-weight: 400;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: color 0.15s ease;
+        }
+        .link-btn:hover { color: #9a9a9a; text-decoration: underline; }
 
         /* ============ 通用筛选栏 ============ */
         .filter-area {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 4px;
             background: #1a1a1a;
-            padding: 4px 10px 4px 12px;
+            padding: 4px 6px;
             border-radius: 40px;
             border: 1px solid #333;
             flex-wrap: nowrap;
             overflow: hidden;
             min-width: 0;
             width: 100%;
+            margin-top: 10px;
         }
         .filter-area label {
-            font-size: 12px;
+            font-size: 11px;
             color: #b0b0b0;
             font-weight: 500;
             white-space: nowrap;
@@ -205,10 +226,10 @@
         }
         .filter-area input[type="number"] {
             width: 46px;
-            padding: 4px 4px;
+            padding: 4px 2px;
             border: 1px solid #333;
             border-radius: 30px;
-            font-size: 13px;
+            font-size: 12px;
             text-align: center;
             background: #2a2a2a;
             color: #e8e8e8;
@@ -253,7 +274,7 @@
         .date-picker-wrap {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: 2px;
             background: transparent;
             padding: 0;
             border-radius: 30px;
@@ -262,20 +283,20 @@
         }
         .date-picker-wrap label {
             color: #b0b0b0;
-            font-size: 12px;
+            font-size: 11px;
             font-weight: 500;
             white-space: nowrap;
         }
         .date-picker-wrap input[type="date"] {
-            padding: 3px 6px;
-            font-size: 12px;
+            padding: 3px 4px;
+            font-size: 11px;
             border-radius: 30px;
             border: 1px solid #333;
             background: #2a2a2a;
             color: #e8e8e8;
             font-family: inherit;
             color-scheme: dark;
-            width: 124px;
+            width: 104px;
             flex-shrink: 0;
         }
         .date-picker-wrap input[type="date"]:focus {
@@ -292,7 +313,7 @@
             margin-bottom: 12px;
             border-radius: 12px;
             border: 1px solid #333;
-            text-align: center;
+            text-align: left;
             font-size: 13px;
             color: #b0b0b0;
             backdrop-filter: blur(4px);
@@ -302,6 +323,76 @@
         .stats-bar .highlight {
             color: #4b8bf7;
             font-weight: 700;
+        }
+        .stats-bar .stats-circle {
+            color: #c9a5ff;
+            font-weight: 600;
+        }
+
+        /* 圈子汇总（与总数统计同属一个板块） */
+        .circle-summary {
+            text-align: left;
+            font-size: 12px;
+            color: #b0b0b0;
+            margin: 6px 0 0 0;
+        }
+        .circle-summary .cs-head {
+            color: #c9a5ff;
+            margin-bottom: 3px;
+        }
+        .circle-summary .cs-head b {
+            color: #e0d0ff;
+            font-weight: 600;
+        }
+        .circle-summary .cs-num {
+            color: #8a8a8a;
+            margin-left: 4px;
+        }
+        .circle-summary .cs-details {
+            margin-top: 4px;
+        }
+        .circle-summary .cs-details summary {
+            cursor: pointer;
+            color: #7a9bd0;
+            font-size: 12px;
+            outline: none;
+        }
+        .circle-summary .cs-details summary:hover {
+            color: #9ab8e8;
+        }
+        .circle-summary .cs-list {
+            margin: 6px 0 0 2px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            max-height: 260px;
+            overflow-y: auto;
+        }
+        .circle-summary .cs-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+        .circle-summary .cs-row:nth-child(odd) {
+            background: #1e1e1e;
+        }
+        .circle-summary .cs-row-top .cs-name {
+            color: #c9a5ff;
+            font-weight: 600;
+        }
+        .circle-summary .cs-name {
+            flex: 1;
+            min-width: 0;
+            color: #ccc;
+            white-space: normal;
+            word-break: break-word;
+        }
+        .circle-summary .cs-row .cs-num {
+            flex-shrink: 0;
+            color: #8a8a8a;
+            margin-left: 0;
         }
 
         .feed-list {
@@ -371,6 +462,23 @@
             padding: 1px 10px;
             border-radius: 30px;
             border: 1px solid #333;
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        /* 所属圈子标签：夹在「删除」和「看全文」之间，居中 */
+        .feed-circle-slot {
+            flex: 1 1 auto;
+            display: flex;
+            justify-content: center;
+            min-width: 0;
+        }
+        .feed-circle {
+            font-size: 12px;
+            color: #c9a5ff;
+            background: #241a3a;
+            border: 1px solid #3a2a5a;
+            padding: 1px 10px;
+            border-radius: 30px;
             flex-shrink: 0;
             white-space: nowrap;
         }
@@ -461,15 +569,6 @@
             background: #3a3a3a;
             color: #fff;
         }
-        .entry-actions .btn-sm.mark-btn {
-            background: #3a2a1a;
-            color: #f0c070;
-        }
-        .entry-actions .btn-sm.mark-btn.marked {
-            background: #1a3a2a;
-            color: #70d090;
-        }
-        .entry-actions .btn-sm.mark-btn:hover { filter: brightness(1.2); }
         .entry-actions .btn-sm.hide-btn {
             background: #3a1a1a;
             color: #f07070;
@@ -559,22 +658,354 @@
         }
         .toast.show { opacity: 1; }
 
+        /* ============ 页面骨架：左右对称留白，左侧放年度可视化 ============ */
+        .page-shell {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 480px minmax(0, 1fr);
+            gap: 28px;
+            align-items: stretch;
+            width: 100%;
+            max-width: 1920px;
+            height: calc(100vh - 32px);
+            min-height: 0;
+            margin: 0 auto;
+        }
+        .rail { min-width: 0; min-height: 0; }
+        .rail-left {
+            background: #171717;
+            border: 1px solid #2b2b2b;
+            border-radius: 20px;
+            padding: 12px;
+            overflow-y: auto; /* 左栏独立滚动，不影响右侧正文 */
+            overscroll-behavior: contain;
+        }
+        .rail-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 10px;
+            padding: 0 2px;
+        }
+        .rail-head b { font-size: 13px; color: #e8c547; }
+        .rail-head span { font-size: 11px; color: #777; font-variant-numeric: tabular-nums; }
+        .poster-stage {
+            position: relative;
+            overflow: hidden;
+            border-radius: 14px;
+            background: #0b0b0e;
+        }
+        .poster-zoom { transform-origin: top left; }
+        .rail-actions { display: flex; gap: 8px; margin-bottom: 10px; }
+        .poster-btn {
+            flex: 1;
+            padding: 9px 10px;
+            font-size: 12.5px;
+            font-weight: 600;
+            border-radius: 12px;
+            border: 1px solid #3a3a3a;
+            background: #232323;
+            color: #ddd;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .poster-btn:hover { background: #2c2c2c; }
+        .poster-btn.primary { background: #ffd400; border-color: #ffd400; color: #16161a; }
+        .poster-btn.primary:hover { background: #ffdf42; }
+        .poster-btn:disabled { opacity: .5; cursor: default; }
+        .rail-tip { margin-top: 8px; padding: 0 2px; font-size: 11px; line-height: 1.6; color: #777; }
+
+        /* 海报上的文案可以直接点进去改 */
+        .year-poster [data-e] { outline: none; border-radius: 8px; transition: box-shadow .15s ease; }
+        .year-poster [data-e]:hover { box-shadow: inset 0 0 0 3px rgba(255, 212, 0, .45); }
+        .year-poster [data-e]:focus { box-shadow: inset 0 0 0 3px #ffd400; }
+
+        /* ============ 年度海报本体：1920 宽，高度随内容 ============ */
+        .year-poster {
+            width: 1920px;
+            /* 顶部留白区用主题黄填充，与下方标题色块连成一体 */
+            background: #ffd400;
+            color: #fff;
+            /* 顶部留白：避让手机灵动岛/前置摄像头遮挡 */
+            padding-top: 240px;
+            font-family: "PingFang SC", "Microsoft YaHei", -apple-system, "Helvetica Neue", sans-serif;
+            text-align: left;
+        }
+        .yp-band {
+            height: 160px;
+            background: #ffd400;
+            color: #0b0b0e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0 100px;
+            font-size: 76px;
+            font-weight: 800;
+            letter-spacing: 6px;
+            white-space: nowrap;
+        }
+        .yp-pad { padding: 74px 100px 96px; background: #0b0b0e; }
+        .yp-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-bottom: 30px;
+            border-bottom: 3px dashed #2a2a33;
+            font-family: ui-monospace, "SF Mono", Consolas, monospace;
+            font-size: 32px;
+            color: #8b8b96;
+            letter-spacing: 1px;
+        }
+        .yp-meta b { color: #ffd400; }
+        .yp-title {
+            margin-top: 58px;
+            font-size: 152px;
+            line-height: 1.08;
+            font-weight: 800;
+            letter-spacing: -4px;
+        }
+        .yp-title em {
+            display: block;
+            margin-top: 12px;
+            font-style: normal;
+            font-size: 104px;
+            color: #ffd400;
+            letter-spacing: -2px;
+        }
+        .yp-lede {
+            margin-top: 40px;
+            font-size: 58px;
+            line-height: 1.56;
+            color: #b7b7c2;
+            max-width: 1600px;
+        }
+        .yp-lede b { color: #ffd400; font-weight: 800; }
+        .yp-hero { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 28px; margin-top: 68px; }
+        .yp-cell {
+            background: #17171c;
+            border: 1px solid #26262e;
+            border-radius: 38px;
+            padding: 46px 48px 44px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-width: 0;
+        }
+        .yp-cell-main { background: #ffd400; border-color: #ffd400; color: #0b0b0e; align-items: center; text-align: center; }
+        .yp-k { font-size: 42px; color: #8b8b96; letter-spacing: 4px; }
+        .yp-cell-main .yp-k { color: #6a5500; }
+        .yp-v {
+            font-family: ui-monospace, "SF Mono", Consolas, monospace;
+            font-size: 176px;
+            font-weight: 700;
+            line-height: 1.05;
+            letter-spacing: -8px;
+            white-space: nowrap;
+        }
+        .yp-v-sm { font-size: 122px; letter-spacing: -5px; }
+        .yp-v-xs { font-size: 98px; letter-spacing: -4px; }
+        /* 主卡（发布条数）：字号更大、居中 */
+        .yp-cell-main .yp-v { font-size: 240px; letter-spacing: -10px; }
+        .yp-cell-main .yp-v.yp-v-sm { font-size: 150px; letter-spacing: -6px; }
+        .yp-cell-main .yp-v.yp-v-xs { font-size: 110px; letter-spacing: -4px; }
+        .yp-u {
+            font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+            font-size: 44px;
+            font-weight: 600;
+            letter-spacing: 0;
+            margin-left: 14px;
+        }
+        /* 版块层级：lead 骄傲时刻（大字） > 常规 > minor 紧凑小结 */
+        .yp-sec { margin-top: 104px; }
+        .yp-sec-lead { margin-top: 118px; }
+        .yp-sec-lead .yp-h2 { font-size: 100px; }
+        .yp-sec-lead .yp-h2 i { width: 26px; height: 100px; }
+        .yp-sec-lead .yp-h2 span { font-size: 32px; }
+        .yp-sec-minor { margin-top: 76px; }
+        .yp-sec-minor .yp-h2 { font-size: 62px; gap: 18px; }
+        .yp-sec-minor .yp-h2 i { width: 16px; height: 62px; border-radius: 5px; }
+        .yp-sec-minor .yp-h2 span { font-size: 26px; letter-spacing: 3px; }
+        .yp-sec-minor .yp-crows { margin-top: 30px; gap: 20px; }
+        .yp-sec-minor .yp-crow { grid-template-columns: 620px 1fr 180px; gap: 24px; }
+        .yp-sec-minor .yp-cname { font-size: 42px; }
+        .yp-sec-minor .yp-track { height: 24px; border-radius: 12px; }
+        .yp-sec-minor .yp-track u { border-radius: 12px; }
+        .yp-sec-minor .yp-cnum { font-size: 36px; }
+        .yp-sec-minor .yp-hours { height: 240px; margin-top: 30px; }
+        .yp-sec-minor .yp-h-k { font-size: 24px; height: 28px; }
+        .yp-sec-minor .yp-concl { margin-top: 24px; font-size: 52px; }
+        .yp-sec-minor .yp-tags { margin-top: 30px; gap: 16px; }
+        .yp-sec-minor .yp-tag { padding: 14px 32px; font-size: 38px; }
+        .yp-h2 {
+            display: flex;
+            align-items: center;
+            gap: 22px;
+            font-size: 86px;
+            font-weight: 800;
+            letter-spacing: -1px;
+        }
+        .yp-h2 i { display: block; width: 22px; height: 86px; border-radius: 6px; background: #ffd400; }
+        .yp-h2 em { font-style: normal; }
+        .yp-h2 span {
+            margin-left: auto;
+            font-family: ui-monospace, "SF Mono", Consolas, monospace;
+            font-size: 30px;
+            font-weight: 500;
+            letter-spacing: 4px;
+            color: #5f5f6a;
+        }
+        .yp-concl { margin-top: 34px; font-size: 72px; line-height: 1.42; font-weight: 700; color: #fff; }
+        .yp-concl b { color: #ffd400; font-weight: 800; }
+        .yp-months { display: flex; align-items: flex-end; gap: 18px; height: 460px; margin-top: 44px; }
+        .yp-m { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+        .yp-m-n { font-family: ui-monospace, "SF Mono", Consolas, monospace; font-size: 36px; color: #6b6b76; }
+        .yp-m-bar { width: 100%; flex: 1; display: flex; align-items: flex-end; }
+        .yp-m-bar u { display: block; width: 100%; background: #26262e; border-radius: 12px; }
+        .yp-m-top .yp-m-bar u { background: #ffd400; }
+        .yp-m-top .yp-m-n { color: #ffd400; font-weight: 700; }
+        .yp-m-k { font-size: 34px; color: #6b6b76; }
+        .yp-m-top .yp-m-k { color: #edeef2; }
+        .yp-hours { display: flex; align-items: flex-end; gap: 12px; height: 300px; margin-top: 44px; }
+        .yp-h { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
+        .yp-h u { display: block; width: 100%; background: #2b2b34; border-radius: 8px; }
+        .yp-h-hot u { background: #ffd400; }
+        .yp-h-k {
+            font-family: ui-monospace, "SF Mono", Consolas, monospace;
+            font-size: 28px;
+            color: #55555f;
+            text-align: center;
+            height: 34px;
+        }
+        .yp-crows { margin-top: 44px; display: flex; flex-direction: column; gap: 30px; }
+        .yp-crow { display: grid; grid-template-columns: 700px 1fr 220px; gap: 30px; align-items: center; }
+        .yp-cname { font-size: 54px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .yp-track { height: 34px; background: #1c1c22; border-radius: 17px; overflow: hidden; }
+        .yp-track u { display: block; height: 100%; background: #ffd400; border-radius: 17px; }
+        .yp-cnum {
+            font-family: ui-monospace, "SF Mono", Consolas, monospace;
+            font-size: 44px;
+            color: #8b8b96;
+            text-align: right;
+        }
+        /* 每张榜单的第一名重一点，读者一眼看到重点 */
+        .yp-crows .yp-crow:first-child .yp-cnum { color: #ffd400; font-weight: 700; }
+        .yp-best { margin-top: 44px; background: #f2f2f4; color: #101014; border-radius: 34px; padding: 56px 58px; }
+        .yp-best-text { font-size: 58px; line-height: 1.58; font-weight: 500; }
+        .yp-best-foot {
+            margin-top: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-family: ui-monospace, "SF Mono", Consolas, monospace;
+            font-size: 38px;
+            color: #6a6a74;
+        }
+        .yp-best-like { font-size: 52px; font-weight: 800; color: #0b0b0e; }
+        /* 闪光点成就卡 */
+        .yp-ach { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 46px; }
+        .yp-ach-c {
+            background: #17171c;
+            border: 1px solid #26262e;
+            border-radius: 32px;
+            padding: 42px 44px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-width: 0;
+        }
+        .yp-ach-c.yp-ach-light { background: #ffd400; border-color: #ffd400; }
+        .yp-ach-v {
+            font-family: ui-monospace, "SF Mono", Consolas, monospace;
+            font-size: 118px;
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -5px;
+            color: #ffd400;
+            white-space: nowrap;
+        }
+        .yp-ach-c.yp-ach-light .yp-ach-v { color: #0b0b0e; }
+        .yp-ach-l { font-size: 40px; line-height: 1.35; color: #a9a9b4; }
+        .yp-ach-c.yp-ach-light .yp-ach-l { color: #6a5500; }
+        .yp-tags { display: flex; flex-wrap: wrap; gap: 20px; margin-top: 44px; }
+        .yp-tag { padding: 20px 38px; border-radius: 50px; border: 3px solid #2e2e38; font-size: 46px; color: #d5d5de; }
+        .yp-tag-on { background: #ffd400; border-color: #ffd400; color: #0b0b0e; font-weight: 700; }
+        /* 页脚：引导关注 */
+        .yp-cta {
+            margin-top: 112px;
+            background: #ffd400;
+            color: #0b0b0e;
+            border-radius: 40px;
+            padding: 62px 64px 66px;
+        }
+        .yp-cta-k {
+            font-family: ui-monospace, "SF Mono", Consolas, monospace;
+            font-size: 32px;
+            letter-spacing: 6px;
+            color: #7a6200;
+        }
+        .yp-cta-main {
+            margin-top: 20px;
+            font-size: 104px;
+            font-weight: 800;
+            line-height: 1.18;
+            letter-spacing: -3px;
+        }
+        .yp-cta-main b { font-size: 118px; }
+        .yp-cta-row { display: flex; align-items: center; gap: 54px; margin-top: 26px; }
+        .yp-cta-left { flex: 1; min-width: 0; }
+        .yp-cta-steps { display: flex; flex-direction: column; gap: 18px; }
+        .yp-cta-step {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            font-size: 46px;
+            font-weight: 700;
+            line-height: 1.3;
+            color: #4a3c00;
+        }
+        .yp-cta-step i {
+            flex: 0 0 auto;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #0b0b0e;
+            color: #ffd400;
+            font-style: normal;
+            font-size: 30px;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .yp-cta-step b { color: #0b0b0e; }
+        .yp-cta-qr {
+            flex: 0 0 auto;
+            background: #fff;
+            border-radius: 26px;
+            padding: 24px;
+        }
+        .yp-cta-qr img { display: block; width: 340px; height: 340px; }
+
+        @media (max-width: 1240px) {
+            /* 窄屏恢复成整页滚动，否则两栏都会变成很矮的小窗口 */
+            body { height: auto; overflow: auto; }
+            .page-shell { grid-template-columns: minmax(0, 1fr); gap: 16px; height: auto; align-items: start; }
+            .rail-right { display: none; }
+            .rail-left, .container { height: auto; overflow: visible; }
+            .container { max-width: 480px; margin: 0 auto; order: 1; }
+            .rail-left { order: 2; width: 100%; max-width: 480px; margin: 0 auto; }
+        }
+
         @media (max-width: 480px) {
             .container { padding: 16px 12px; }
             .header h1 { font-size: 20px; }
-            .action-bar {
-                flex-direction: column;
-                align-items: stretch;
-            }
-            .btn-group { justify-content: stretch; }
-            .btn-group .btn { flex: 1; justify-content: center; }
+            .btn-main { padding: 0 16px; font-size: 14px; }
+            .upload-area .upload-text { font-size: 14px; }
             .stats-bar { padding: 8px 10px; font-size: 12px; }
             .feed-card { padding: 14px 14px 12px 8px; }
             .editable-title { font-size: 16px; }
             .feed-body-collapsible { font-size: 15px; }
             .toast { bottom: 20px; padding: 8px 18px; font-size: 13px; }
-            .upload-area { padding: 4px 10px 4px 14px; }
-            .upload-area .upload-text { font-size: 13px; }
             .entry-actions .feed-link { font-size: 12px; padding: 2px 12px; }
         }
         @media (max-width: 400px) {
@@ -586,9 +1017,9 @@
                 font-size: 12px; padding: 1px 8px 1px 6px;
             }
             .feed-like svg { width: 14px; height: 14px; }
-            .filter-area { padding: 4px 8px 4px 10px; gap: 4px; }
-            .date-picker-wrap input[type="date"] { width: 116px; font-size: 11px; }
-            .filter-area input[type="number"] { width: 40px; font-size: 12px; }
+            .filter-area { padding: 4px 8px; gap: 4px; flex-wrap: wrap; }
+            .date-picker-wrap input[type="date"] { width: 92px; font-size: 10px; }
+            .filter-area input[type="number"] { width: 46px; font-size: 12px; }
             .filter-area label,
             .date-picker-wrap label,
             .day-btn { font-size: 11px; }
@@ -597,16 +1028,34 @@
     </style>
 </head>
 <body>
-    <div class="container">
+    <div class="page-shell">
+        <aside class="rail rail-left" id="railLeft">
+            <div class="rail-head">
+                <b>年度总结长图</b>
+                <span id="railMeta">导出 2160 宽</span>
+            </div>
+            <div class="rail-actions" id="railActions">
+                <button type="button" class="poster-btn primary" id="posterSaveBtn">保存图片</button>
+                <button type="button" class="poster-btn" id="posterResetBtn">恢复默认文案</button>
+            </div>
+            <div class="poster-stage" id="posterStage">
+                <div class="poster-zoom" id="posterZoom">
+                    <div id="yearPoster" class="year-poster"></div>
+                </div>
+            </div>
+            <div class="rail-tip">图上文字可以直接点进去改，改完再点「保存图片」，导出的就是改后的版本</div>
+        </aside>
+
+        <div class="container">
         <!-- 页签 -->
         <div class="tab-bar">
-            <button class="tab-btn active" data-tab="personal">个人主页</button>
+            <button class="tab-btn active" data-tab="personal">即刻主页</button>
             <button class="tab-btn" data-tab="hot">热门圈子</button>
         </div>
 
         <div class="header">
             <div>
-                <h1 id="pageTitle">⭐️ 即刻个人主页</h1>
+                <h1 id="pageTitle"></h1>
                 <div class="nickname-bar" id="nicknameBar" style="display:none;">未命名</div>
             </div>
         </div>
@@ -614,27 +1063,28 @@
         <div class="input-section">
             <div class="hint" id="hintBox"></div>
 
-            <div class="upload-area" id="uploadArea">
-                <span class="upload-icon">📂</span>
-                <span class="upload-text">上传 TXT / JSON 文件</span>
-                <span class="upload-status" id="uploadStatus">未上传</span>
-                <input type="file" id="fileInput" accept=".txt,.json" />
+            <div class="main-actions">
+                <div class="upload-area" id="uploadArea">
+                    <span class="upload-icon">📂</span>
+                    <span class="upload-text">上传 TXT / JSON 文件</span>
+                    <input type="file" id="fileInput" accept=".txt,.json" />
+                </div>
+                <button class="btn-main" id="copyBtn">📋 提取筛选</button>
             </div>
 
-            <div class="action-bar">
-                <div class="btn-group">
-                    <button class="btn btn-success" id="copyBtn">📋 提取筛选</button>
-                    <button class="btn btn-danger" id="clearMarksBtn">✖ 清除启发</button>
-                    <button class="btn btn-danger" id="clearBtn">🗑️ 清空</button>
-                </div>
-                <div class="filter-area" id="filterArea">
-                    <!-- 筛选控件由 JS 按当前 tab 配置动态生成 -->
-                </div>
+            <div class="filter-area" id="filterArea">
+                <!-- 筛选控件由 JS 按当前 tab 配置动态生成 -->
             </div>
         </div>
 
         <div class="stats-bar" id="statsBar">
             <span id="statsInfo">等待数据…</span>
+            <div class="circle-summary" id="circleSummary"></div>
+        </div>
+
+        <div class="extra-actions">
+            <button class="link-btn" id="posterBtn">🎨 年度总结长图</button>
+            <button class="link-btn" id="clearBtn">清空</button>
         </div>
 
         <div id="feedContainer" class="feed-list">
@@ -643,7 +1093,10 @@
                 <p>上传 JSON 文件后自动加载</p>
             </div>
         </div>
+        </div>
+        <aside class="rail rail-right"></aside>
     </div>
+
     <div id="toast" class="toast"></div>
 
     <script>
@@ -653,15 +1106,16 @@
         // ============ 两份 TAB 配置：差异点全部放在这里，公共逻辑不用重复写 ============
         const TAB_CONFIGS = {
             personal: {
-                title: '⭐️ 即刻个人主页',
+                title: '',
                 hintHtml: '📡 <code>Network → single（个人主页）</code>',
                 storageKey: 'jike_personal_tool_state_v2',
-                // 筛选器样式：date = 起始日期选择器
+                // 筛选器样式：date = 起止日期区间选择器
                 filterStyle: 'date',
                 defaults: {
                     minLike: 100,
                     minWords: 50,
                     startDate: '2026-01-01',
+                    endDate: '2026-12-31',
                 },
                 // 字段归一化：从原始 JSON 对象里抽取内容统一成"标准 post 结构"
                 normalize(raw) {
@@ -677,7 +1131,19 @@
                     // 兼容多种作者字段：user.screenName / userInfo.screenName / author
                     const user = raw.user || raw.userInfo || null;
                     const screenName = user ? (user.screenName || user.nickname || '') : (raw.author || '');
-                    return { id, content, likeCount, createdAt: createdAtRaw, user: { screenName } };
+                    // 所属圈子：topic.content（个人主页/接口导出）或 memoCircle.title（老格式），没有则留空不显示
+                    const circle = (raw.topic && (raw.topic.content || raw.topic.title))
+                        || (raw.memoCircle && raw.memoCircle.title) || '';
+                    return {
+                        id, content, likeCount, createdAt: createdAtRaw, circle,
+                        // 额外维度：评论/转发/分享/配图/原创，老缓存没有这些字段时按 0 处理
+                        commentCount: raw.commentCount || 0,
+                        repostCount: raw.repostCount || 0,
+                        shareCount: raw.shareCount || 0,
+                        pics: Array.isArray(raw.pictures) ? raw.pictures.length : 0,
+                        orig: raw.type !== 'REPOST',
+                        user: { screenName },
+                    };
                 },
                 // 兼容处理 createdAt：可能是秒/毫秒级时间戳或 ISO 字符串
                 createdAtNeedCompatTimestamp: true,
@@ -687,7 +1153,7 @@
                 // 复制文案
                 copyHeaderFn({ userNickname }) {
                     const at = userNickname ? '@' + userNickname : '@未知';
-                    return `⭐️ 优秀即友推荐 ${at}\n\n▍高赞动态\n\n`;
+                    return `⭐️ 优秀即友推荐 ${at}\n\n▍2026 全年高赞动态汇总\n\n`;
                 },
                 emptyTip: '💡 当前筛选阈值可能过高，请尝试降低「赞 ≥」或「字 ≥」数值',
             },
@@ -709,7 +1175,17 @@
                     const createdAt = raw.createdAt || '';
                     const user = raw.user || null;
                     const screenName = user ? (user.screenName || '') : '';
-                    return { id, content, likeCount, createdAt, user: { screenName } };
+                    const circle = (raw.topic && (raw.topic.content || raw.topic.title))
+                        || (raw.memoCircle && raw.memoCircle.title) || '';
+                    return {
+                        id, content, likeCount, createdAt, circle,
+                        commentCount: raw.commentCount || 0,
+                        repostCount: raw.repostCount || 0,
+                        shareCount: raw.shareCount || 0,
+                        pics: Array.isArray(raw.pictures) ? raw.pictures.length : 0,
+                        orig: raw.type !== 'REPOST',
+                        user: { screenName },
+                    };
                 },
                 createdAtNeedCompatTimestamp: false,
                 titlePreviewLength: 17,
@@ -732,14 +1208,13 @@
         // ============ 当前活动 tab ============
         let activeTabId = 'personal';
         const tabStates = {};
-        // 每个 tab 独立状态：{allPosts, hiddenIds, marked, editedTitles, filter, userNickname, currentFileName}
+        // 每个 tab 独立状态：{allPosts, hiddenIds, editedTitles, filter, userNickname, currentFileName}
         function ensureTabState(tabId) {
             if (!tabStates[tabId]) {
                 const cfg = TAB_CONFIGS[tabId];
                 tabStates[tabId] = {
                     allPosts: [],
                     hiddenIds: new Set(),
-                    marked: [],
                     editedTitles: {},
                     userNickname: '',
                     currentFileName: '',
@@ -759,13 +1234,12 @@
         const hintBox = $('hintBox');
         const uploadArea = $('uploadArea');
         const fileInput = $('fileInput');
-        const uploadStatus = $('uploadStatus');
         const copyBtn = $('copyBtn');
-        const clearMarksBtn = $('clearMarksBtn');
         const clearBtn = $('clearBtn');
         const filterArea = $('filterArea');
         const feedContainer = $('feedContainer');
         const statsInfo = $('statsInfo');
+        const circleSummary = $('circleSummary');
         const toastEl = $('toast');
 
         // ============ Toast ============
@@ -790,6 +1264,34 @@
             if (!content) return '';
             const cleaned = cleanText(content).replace(/\s+/g, ' ').trim();
             return cleaned.slice(0, length);
+        }
+
+        // ============ 去重 ============
+        // 指纹：正文归一化空白 + 作者，用于识别没有 id 或 id 不同但内容相同的重复数据
+        function postFingerprint(p) {
+            const content = cleanText(p.content || '').replace(/\s+/g, ' ').trim();
+            const author = (p.user && p.user.screenName) || '';
+            return content + '\u0001' + author;
+        }
+        // 优先按 id 去重，其次按「正文+作者」指纹去重；返回去重后的列表和被移除的数量
+        function dedupePosts(posts) {
+            const seenIds = new Set();
+            const seenFps = new Set();
+            const out = [];
+            let removed = 0;
+            for (const p of posts) {
+                if (!p) { removed++; continue; }
+                p.content = cleanText(p.content || '');
+                const fp = postFingerprint(p);
+                const hasBody = fp !== '\u0001';
+                if (!p.id && !hasBody) { removed++; continue; }  // 既无 id 又无正文，丢弃
+                if (p.id && seenIds.has(p.id)) { removed++; continue; }
+                if (hasBody && seenFps.has(fp)) { removed++; continue; }
+                if (p.id) seenIds.add(p.id);
+                if (hasBody) seenFps.add(fp);
+                out.push(p);
+            }
+            return { posts: out, removed };
         }
 
         function toIsoTime(val, needCompat) {
@@ -832,12 +1334,25 @@
             const iso = toIsoTime(post.createdAt, cfg.createdAtNeedCompatTimestamp);
             if (cfg.filterStyle === 'date') {
                 const sd = flt.startDate;
-                if (!sd) return true;
+                const ed = flt.endDate;
+                if (!sd && !ed) return true;
                 try {
-                    const s = new Date(sd + 'T00:00:00');
                     const pd = new Date(iso);
                     if (isNaN(pd.getTime())) return false;
-                    return pd.getTime() >= s.getTime();
+                    const t = pd.getTime();
+                    if (sd) {
+                        const s = new Date(sd + 'T00:00:00');
+                        if (isNaN(s.getTime())) return false;
+                        if (t < s.getTime()) return false;
+                    }
+                    if (ed) {
+                        // 含截止日当天：用次日 00:00 作为开区间上界
+                        const e = new Date(ed + 'T00:00:00');
+                        if (isNaN(e.getTime())) return false;
+                        e.setDate(e.getDate() + 1);
+                        if (t >= e.getTime()) return false;
+                    }
+                    return true;
                 } catch (_) { return false; }
             } else if (cfg.filterStyle === 'dayBtns') {
                 const days = flt.filterDays;
@@ -857,10 +1372,16 @@
             const flt = S().filter;
             if (cfg.filterStyle === 'date') {
                 const sd = flt.startDate;
-                if (!sd) return '全部时间';
-                const d = new Date(sd + 'T00:00:00');
-                if (isNaN(d.getTime())) return sd;
-                return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日起`;
+                const ed = flt.endDate;
+                const F = (v) => {
+                    const d = new Date(v + 'T00:00:00');
+                    if (isNaN(d.getTime())) return v;
+                    return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
+                };
+                if (!sd && !ed) return '全部时间';
+                if (sd && ed) return `${F(sd)} - ${F(ed)}`;
+                if (sd) return `${F(sd)}起`;
+                return `截至${F(ed)}`;
             } else if (cfg.filterStyle === 'dayBtns') {
                 const d = flt.filterDays;
                 return d && d > 0 ? `最近${d}天` : '';
@@ -868,12 +1389,34 @@
             return '';
         }
 
-        function setUploadStatus(text, type = '') {
-            uploadStatus.textContent = text;
-            uploadStatus.className = 'upload-status' + (type ? ' ' + type : '');
-        }
+        // 文件状态提示已移除，此处仅作为兼容空实现（错误信息走 toast）
+        function setUploadStatus() {}
 
         // ============ 解析器（公共） ============
+        // 个别导出文件在字符串里直接夹了裸换行/制表符（非法 JSON），先按字符串边界转义再解析
+        function sanitizeJsonCtrlChars(str) {
+            let out = '';
+            let inStr = false, esc = false;
+            for (let i = 0; i < str.length; i++) {
+                const ch = str[i];
+                if (esc) { out += ch; esc = false; continue; }
+                if (ch === '\\') { out += ch; esc = true; continue; }
+                if (ch === '"') { inStr = !inStr; out += ch; continue; }
+                if (inStr) {
+                    const code = ch.charCodeAt(0);
+                    if (code < 0x20) {
+                        if (ch === '\n') out += '\\n';
+                        else if (ch === '\r') out += '\\r';
+                        else if (ch === '\t') out += '\\t';
+                        else out += '\\u' + code.toString(16).padStart(4, '0');
+                        continue;
+                    }
+                }
+                out += ch;
+            }
+            return out;
+        }
+
         function splitJsonTextSmart(text) {
             const trimmed = text.trim();
             if (!trimmed) return [];
@@ -910,15 +1453,19 @@
             }
             let results = [];
             for (const part of parts) {
+                let data = null;
                 try {
-                    const data = JSON.parse(part);
-                    if (Array.isArray(data)) results = results.concat(data);
-                    else if (data && typeof data === 'object') {
-                        if (Array.isArray(data.data)) results = results.concat(data.data);
-                        else if (Array.isArray(data.memoList)) results = results.concat(data.memoList);
-                        else results.push(data);
-                    }
-                } catch (_) {}
+                    data = JSON.parse(part);
+                } catch (_) {
+                    try { data = JSON.parse(sanitizeJsonCtrlChars(part)); } catch (_) {}
+                }
+                if (!data) continue;
+                if (Array.isArray(data)) results = results.concat(data);
+                else if (typeof data === 'object') {
+                    if (Array.isArray(data.data)) results = results.concat(data.data);
+                    else if (Array.isArray(data.memoList)) results = results.concat(data.memoList);
+                    else results.push(data);
+                }
             }
             return results;
         }
@@ -953,6 +1500,8 @@
                 html += `<div class="date-picker-wrap">
                     <label for="startDate">起</label>
                     <input type="date" id="startDate" value="${flt.startDate || cfg.defaults.startDate}" />
+                    <label for="endDate">止</label>
+                    <input type="date" id="endDate" value="${flt.endDate || cfg.defaults.endDate}" />
                 </div>`;
             } else if (cfg.filterStyle === 'dayBtns') {
                 html += `<div class="day-btns" id="dayBtns">`;
@@ -962,10 +1511,10 @@
                 }
                 html += `</div>`;
             }
-            html += `<label>赞 ≥</label>`;
-            html += `<input type="number" id="filterInput" value="${flt.minLike}" min="0" step="1" />`;
-            html += `<label>字 ≥</label>`;
-            html += `<input type="number" id="filterWordInput" value="${flt.minWords}" min="0" step="1" />`;
+            html += `<label>赞≥</label>`;
+            html += `<input type="number" id="filterInput" value="${flt.minLike}" min="0" step="200" />`;
+            html += `<label>字≥</label>`;
+            html += `<input type="number" id="filterWordInput" value="${flt.minWords}" min="0" step="50" />`;
             filterArea.innerHTML = html;
 
             // 绑定筛选控件事件
@@ -982,12 +1531,26 @@
 
             if (cfg.filterStyle === 'date') {
                 const $s = $('startDate');
-                $s.addEventListener('change', (e) => {
-                    S().filter.startDate = e.target.value || cfg.defaults.startDate;
-                    $s.value = S().filter.startDate;
+                const $e = $('endDate');
+                // 起止日互斥校正：起 > 止 或 止 < 起 时自动对齐另一端，保证区间有效
+                const applyDate = (key, raw) => {
+                    const v = raw || cfg.defaults[key];
+                    const s0 = S().filter.startDate;
+                    const e0 = S().filter.endDate;
+                    if (key === 'startDate') {
+                        if (e0 && v > e0) { S().filter.endDate = v; $e.value = v; }
+                        S().filter.startDate = v;
+                        $s.value = v;
+                    } else {
+                        if (s0 && v < s0) { S().filter.startDate = v; $s.value = v; }
+                        S().filter.endDate = v;
+                        $e.value = v;
+                    }
                     renderWithFilter(); saveState();
-                    showToast(`已切换至${formatTimeLabel()}`, 1500);
-                });
+                    showToast(`已切换至${formatTimeLabel()}`, 1800);
+                };
+                $s.addEventListener('change', (ev) => applyDate('startDate', ev.target.value));
+                $e.addEventListener('change', (ev) => applyDate('endDate', ev.target.value));
             } else if (cfg.filterStyle === 'dayBtns') {
                 const btns = $('dayBtns');
                 btns.addEventListener('click', (e) => {
@@ -1015,8 +1578,811 @@
             }
         }
 
+        // 统计口径：只统计当前时间筛选范围内的动态（不受点赞/字数筛选影响）
+        function statsScope() {
+            const s = S();
+            return s.allPosts.filter(p => !s.hiddenIds.has(p.id) && matchTimeFilter(p));
+        }
+
+        // ============ 圈子统计：统计范围内按总赞数/条数汇总 ============
+        function circleRanking() {
+            const map = new Map();
+            for (const p of statsScope()) {
+                if (!p.circle) continue;
+                const o = map.get(p.circle) || { count: 0, likes: 0, words: 0 };
+                o.count += 1;
+                o.likes += (p.likeCount || 0);
+                o.words += countWords(p.content);
+                map.set(p.circle, o);
+            }
+            return Array.from(map, ([name, o]) => ({ name, count: o.count, likes: o.likes, words: o.words }));
+        }
+
+        // 字数展示：够一万写「x 万字」，否则直接写「x 字」
+        function formatWordCount(words) {
+            if (words >= 10000) {
+                const w = words / 10000;
+                const txt = w >= 10 ? String(Math.round(w)) : w.toFixed(1).replace(/\.0$/, '');
+                return `${txt} 万字`;
+            }
+            return `${words} 字`;
+        }
+
+        // 全部动态的总字数：约 x 万字（不足一万直接写字数）
+        function formatTotalWords(words) {
+            if (words < 10000) return `${words} 字`;
+            return `约 ${Math.round(words / 10000)} 万字`;
+        }
+
+        function paintStats(posts) {
+            renderYearPoster();
+            const scope = statsScope();
+            const allWords = scope.reduce((n, p) => n + countWords(p.content), 0);
+            statsInfo.innerHTML =
+                `总数 ${scope.length} 条 · ${formatTotalWords(allWords)} · 过滤后 <span class="highlight">${posts.length}</span> 条`;
+
+            const list = circleRanking();
+            if (list.length === 0) { circleSummary.innerHTML = ''; return; }
+
+            let html = '';
+            if (list.length > 0) {
+                const byLikes = list.slice().sort((a, b) => b.likes - a.likes || b.count - a.count);
+                const byCount = list.slice().sort((a, b) => b.count - a.count || b.likes - a.likes);
+                const topLikes = byLikes[0];
+                const topCount = byCount[0];
+
+                html += `<div class="cs-head">🔥 点赞最多：<b>${topLikes.name}</b>
+                    <span class="cs-num">${topLikes.count} 条 · 共 ${topLikes.likes} 赞 · ${formatWordCount(topLikes.words)}</span></div>`;
+                if (topCount.name !== topLikes.name) {
+                    html += `<div class="cs-head">📌 条数最多：<b>${topCount.name}</b>
+                        <span class="cs-num">${topCount.count} 条 · 共 ${topCount.likes} 赞 · ${formatWordCount(topCount.words)}</span></div>`;
+                }
+                html += `<details class="cs-details">
+                    <summary>📊 分布于 ${list.length} 个圈子</summary>
+                    <div class="cs-list">`;
+                byLikes.forEach((o, i) => {
+                    html += `<div class="cs-row${i === 0 ? ' cs-row-top' : ''}">
+                        <span class="cs-name">${o.name}</span>
+                        <span class="cs-num">${o.count} 条</span>
+                        <span class="cs-num">${o.likes} 赞</span>
+                        <span class="cs-num">${formatWordCount(o.words)}</span>
+                    </div>`;
+                });
+                html += `</div></details>`;
+            }
+            circleSummary.innerHTML = html;
+        }
+
+        // ============ 年度可视化海报（1920 逻辑宽，导出 2160） ============
+        const yearPosterEl = $('yearPoster');
+        const posterStageEl = $('posterStage');
+        const posterZoomEl = $('posterZoom');
+        const railMetaEl = $('railMeta');
+        const posterSaveBtn = $('posterSaveBtn');
+
+        // 导出宽：1920 逻辑宽 × 1.125 = 2160（1080 设计的 2 倍图，手机上看最合适）
+        const POSTER_EXPORT_W = 2160;
+        const POSTER_EXPORT_SCALE = POSTER_EXPORT_W / 1920;
+
+        // 海报上被改过的文案，key 是元素上的 data-e
+        const posterEdits = {};
+
+        const pad2 = (n) => String(n).padStart(2, '0');
+
+        // 海报底部引导关注的署名，改这里即可
+        const POSTER_BRAND = '罗小布';
+
+        // 数字不加千分位分隔符，过万统一用「万」缩写并保留一位小数
+        function posterNum(n) {
+            return String(n);
+        }
+
+        // 数值 + 单位：1 万以上转成「1.1 万」「12.8 万」，避免长数字撑破卡片
+        function posterMetric(n, unit) {
+            if (n >= 10000) {
+                const w = n / 10000;
+                return { v: w >= 100 ? String(Math.round(w)) : w.toFixed(1).replace(/\.0$/, ''), u: '万' + unit };
+            }
+            return { v: posterNum(n), u: unit };
+        }
+
+        function posterExcerpt(text, max) {
+            const t = cleanText(text || '').replace(/\s+/g, ' ').trim().replace(/[。.]+$/, '');
+            return t.length > max ? t.slice(0, max) + '…' : t;
+        }
+
+        // 年度数据固定取「即刻主页」的数据，切到热门圈子页签也不会变
+        function posterScope() {
+            const st = ensureTabState('personal');
+            const flt = st.filter;
+            const sd = flt.startDate ? new Date(flt.startDate + 'T00:00:00') : null;
+            const ed = flt.endDate ? new Date(flt.endDate + 'T00:00:00') : null;
+            if (ed && !isNaN(ed.getTime())) ed.setDate(ed.getDate() + 1);
+            return st.allPosts.filter((p) => {
+                if (st.hiddenIds.has(p.id)) return false;
+                if (!sd && !ed) return true;
+                const d = p.createdAt ? new Date(p.createdAt) : null;
+                if (!d || isNaN(d.getTime())) return false;
+                if (sd && !isNaN(sd.getTime()) && d < sd) return false;
+                if (ed && !isNaN(ed.getTime()) && d >= ed) return false;
+                return true;
+            });
+        }
+
+        // 年度数据：口径与统计板块一致（时间筛选范围内、排除已删除）
+        function posterData() {
+            const posts = posterScope();
+            if (!posts.length) return null;
+            const s = ensureTabState('personal');
+            const now = new Date();
+            const genDate = `${now.getFullYear()}.${pad2(now.getMonth() + 1)}.${pad2(now.getDate())}`;
+            const words = posts.reduce((n, p) => n + countWords(p.content), 0);
+            const likes = posts.reduce((n, p) => n + (p.likeCount || 0), 0);
+            // 真实导出数据里还有的互动：评论 / 转发 / 分享 / 配图
+            const comments = posts.reduce((n, p) => n + (p.commentCount || 0), 0);
+            const reposts = posts.reduce((n, p) => n + (p.repostCount || 0), 0);
+            const shares = posts.reduce((n, p) => n + (p.shareCount || 0), 0);
+            const picPosts = posts.filter(p => (p.pics || 0) > 0).length;
+            const pics = posts.reduce((n, p) => n + (p.pics || 0), 0);
+            const originals = posts.filter(p => p.orig !== false).length;
+            const months = new Array(12).fill(0);
+            const hours = new Array(24).fill(0);
+            const dayMap = new Map();
+            const dated = [];
+            posts.forEach((p) => {
+                const d = p.createdAt ? new Date(p.createdAt) : null;
+                if (!d || isNaN(d.getTime())) return;
+                dated.push({ p, d });
+                months[d.getMonth()] += 1;
+                hours[d.getHours()] += 1;
+                const k = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+                dayMap.set(k, (dayMap.get(k) || 0) + 1);
+            });
+            dated.sort((a, b) => a.d - b.d);
+
+            let maxDay = { key: '', n: 0 };
+            dayMap.forEach((n, k) => { if (n > maxDay.n) maxDay = { key: k, n }; });
+
+            // 最长连续更新天数
+            let streak = 0, cur = 0, prevTs = null;
+            const dayKeys = Array.from(dayMap.keys()).sort();
+            dayKeys.forEach((k) => {
+                const ts = new Date(k + 'T00:00:00').getTime();
+                cur = (prevTs !== null && Math.round((ts - prevTs) / 86400000) === 1) ? cur + 1 : 1;
+                if (cur > streak) streak = cur;
+                prevTs = ts;
+            });
+
+            const night = dated.filter(o => o.d.getHours() < 6);
+
+            let best = null;
+            posts.forEach((p) => { if (!best || (p.likeCount || 0) > (best.likeCount || 0)) best = p; });
+            const bestDate = best && best.createdAt ? new Date(best.createdAt) : null;
+
+            const hit100 = dated.find(o => (o.p.likeCount || 0) >= 100);
+
+            const tagMap = new Map();
+            posts.forEach((p) => {
+                const arr = String(p.content || '').match(/#[^#\s]{2,16}#/g) || [];
+                arr.forEach((t) => tagMap.set(t, (tagMap.get(t) || 0) + 1));
+            });
+
+            const circleMap = new Map();
+            posts.forEach((p) => {
+                if (!p.circle) return;
+                const o = circleMap.get(p.circle) || { name: p.circle, count: 0, likes: 0, words: 0, comments: 0 };
+                o.count += 1;
+                o.likes += (p.likeCount || 0);
+                o.words += countWords(p.content);
+                o.comments += (p.commentCount || 0);
+                circleMap.set(p.circle, o);
+            });
+            const circles = Array.from(circleMap.values()).sort((a, b) => b.count - a.count || b.likes - a.likes);
+            const flt = s.filter;
+            const first = dated.length ? dated[0].d : null;
+            const last = dated.length ? dated[dated.length - 1].d : null;
+            const ymd = (d) => `${d.getFullYear()}.${pad2(d.getMonth() + 1)}.${pad2(d.getDate())}`;
+            const range = (flt.startDate && flt.endDate)
+                ? `${flt.startDate.replace(/-/g, '.')} — ${flt.endDate.replace(/-/g, '.')}`
+                : (first && last ? `${ymd(first)} — ${ymd(last)}` : '');
+
+            // 高光时段：找连续 3 小时里发布最多的一段
+            let peak = { start: 0, count: -1 };
+            for (let h = 0; h <= 21; h++) {
+                const c = hours[h] + hours[h + 1] + hours[h + 2];
+                if (c > peak.count) peak = { start: h, count: c };
+            }
+            const peakLabel = `${pad2(peak.start)}:00-${pad2((peak.start + 3) % 24)}:00`;
+
+            // 破五十 / 破百 / 破五百 / 千赞
+            const over50 = posts.filter(p => (p.likeCount || 0) >= 50).length;
+            const over100 = posts.filter(p => (p.likeCount || 0) >= 100).length;
+            const over500 = posts.filter(p => (p.likeCount || 0) >= 500).length;
+            const over1000 = posts.filter(p => (p.likeCount || 0) >= 1000).length;
+
+            // 单月产量最高的月份
+            let monthTop = { n: 0, i: -1 };
+            months.forEach((n, i) => { if (n > monthTop.n) monthTop = { n, i }; });
+
+            const firstYear = first ? first.getFullYear() : null;
+            const endYear = last ? last.getFullYear() : null;
+            const years = (first && last) ? endYear - firstYear + 1 : 1;
+            const daysInRange = (first && last) ? Math.round((last - first) / 86400000) + 1 : dayMap.size;
+            const coverage = daysInRange > 0 ? Math.round(dayMap.size / daysInRange * 100) : 0;
+
+            // ===== 更多可触发维度 =====
+            // 一周节奏（0=周一）
+            const weekdays = new Array(7).fill(0);
+            dated.forEach((o) => { weekdays[(o.d.getDay() + 6) % 7] += 1; });
+            const weekdayNames = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+            let weekdayTop = { i: 0, n: 0 };
+            weekdays.forEach((n, i) => { if (n > weekdayTop.n) weekdayTop = { i, n }; });
+            const weekend = weekdays[5] + weekdays[6];
+
+            // 字数分布
+            const lens = posts.map(p => countWords(p.content));
+            const longPosts = lens.filter(n => n >= 300).length;
+            const midPosts = lens.filter(n => n >= 100 && n < 300).length;
+            const shortPosts = lens.filter(n => n < 100).length;
+            const longest = lens.length ? Math.max(...lens) : 0;
+
+            // 月份 / 时间跨度
+            const activeMonths = months.filter(n => n > 0).length;
+            let longestGap = 0;
+            for (let i = 1; i < dayKeys.length; i++) {
+                const gap = Math.round((new Date(dayKeys[i] + 'T00:00:00') - new Date(dayKeys[i - 1] + 'T00:00:00')) / 86400000) - 1;
+                if (gap > longestGap) longestGap = gap;
+            }
+            const spanDays = dayKeys.length
+                ? Math.round((new Date(dayKeys[dayKeys.length - 1] + 'T00:00:00') - new Date(dayKeys[0] + 'T00:00:00')) / 86400000) + 1
+                : 0;
+
+            const tagTop = Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1])[0] || null;
+            const bestLike = best ? (best.likeCount || 0) : 0;
+
+            // 各维度的第一：评论最多的一条 / 被转发最多的一条
+            const pickTop = (key) => posts.reduce((acc, p) => ((p[key] || 0) > (acc ? (acc[key] || 0) : 0) ? p : acc), null);
+            const topInfo = (p, key) => (p && (p[key] || 0) > 0 ? {
+                text: posterExcerpt(p.content, 92),
+                date: p.createdAt && !isNaN(new Date(p.createdAt).getTime()) ? ymd(new Date(p.createdAt)) : '',
+                n: p[key] || 0,
+                comments: p.commentCount || 0,
+                reposts: p.repostCount || 0,
+                likes: p.likeCount || 0,
+            } : null);
+            const mostTalked = topInfo(pickTop('commentCount'), 'commentCount');
+            const mostReposted = topInfo(pickTop('repostCount'), 'repostCount');
+
+            return {
+                year: flt.startDate ? flt.startDate.slice(0, 4) : (last ? String(last.getFullYear()) : ''),
+                genDate,
+                range,
+                nickname: s.userNickname || (posts[0].user && posts[0].user.screenName) || '即刻用户',
+                total: posts.length,
+                words,
+                likes,
+                comments,
+                reposts,
+                shares,
+                picPosts,
+                pics,
+                originals,
+                days: dayMap.size,
+                months,
+                hours,
+                maxDay: maxDay.key
+                    ? { label: `${Number(maxDay.key.slice(5, 7))}月${Number(maxDay.key.slice(8, 10))}日`, n: maxDay.n }
+                    : { label: '', n: 0 },
+                streak,
+                nightCount: night.length,
+                best: best ? {
+                    text: posterExcerpt(best.content, 92),
+                    likes: best.likeCount || 0,
+                    date: bestDate && !isNaN(bestDate.getTime()) ? ymd(bestDate) : '',
+                } : null,
+                hit100: hit100 ? ymd(hit100.d) : '',
+                zero: posts.filter(p => !p.likeCount).length,
+                longestWords: posts.reduce((n, p) => Math.max(n, countWords(p.content)), 0),
+                avgWords: Math.round(words / posts.length),
+                avgLikes: Math.round(likes / posts.length),
+                over50,
+                over100,
+                over500,
+                over1000,
+                peak,
+                peakLabel,
+                monthTop: monthTop.i >= 0 ? { n: monthTop.n, label: `${monthTop.i + 1} 月` } : { n: 0, label: '' },
+                years,
+                coverage,
+                firstYear,
+                circleCount: circles.length,
+                tagCount: tagMap.size,
+                tags: Array.from(tagMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8).map(e => e[0]),
+                circles,
+                // 更多维度
+                weekdays,
+                weekdayTop: { i: weekdayTop.i, n: weekdayTop.n, label: weekdayNames[weekdayTop.i] },
+                weekend,
+                longPosts,
+                midPosts,
+                shortPosts,
+                longest,
+                activeMonths,
+                longestGap,
+                spanDays,
+                bestLike,
+                tagTop: tagTop ? { name: tagTop[0], count: tagTop[1] } : null,
+                mostTalked,
+                mostReposted,
+                firstDate: first ? ymd(first) : '',
+                lastDate: last ? ymd(last) : '',
+            };
+        }
+
+        function buildPosterHtml(d) {
+            const words = posterMetric(d.words, '字');
+            const monthMax = Math.max(1, ...d.months);
+            const hourMax = Math.max(1, ...d.hours);
+            // 按「数字位数 + 单位占位」估算宽度，太长就缩字号，避免撑破卡片
+            const loadOf = (v, u) => v.length + (u ? u.length * 0.45 : 0);
+            const clsOf = (n) => n >= 5.2 ? ' yp-v-xs' : (n >= 4.2 ? ' yp-v-sm' : '');
+            const totalTxt = posterNum(d.total);
+            const totalUnit = '条';
+            const likes = posterMetric(d.likes, '赞');
+            const totalCls = clsOf(loadOf(totalTxt, totalUnit));
+            // 字数和点赞共用同一档字号，两张卡片视觉保持一致
+            const sideCls = clsOf(Math.max(loadOf(words.v, words.u), loadOf(likes.v, likes.u)));
+
+            const monthsHtml = d.months.map((n, i) => `
+                <div class="yp-m${n && n === monthMax ? ' yp-m-top' : ''}">
+                    <span class="yp-m-n">${n || ''}</span>
+                    <div class="yp-m-bar"><u style="height:${n ? Math.max(4, Math.round(n / monthMax * 100)) : 1}%"></u></div>
+                    <span class="yp-m-k">${i + 1}月</span>
+                </div>`).join('');
+
+            const hoursHtml = d.hours.map((n, i) => {
+                const inPeak = d.peak.count > 0 && i >= d.peak.start && i < d.peak.start + 3;
+                return `
+                <div class="yp-h${inPeak ? ' yp-h-hot' : ''}">
+                    <u style="height:${n ? Math.max(6, Math.round(n / hourMax * 100)) : 2}%"></u>
+                    <span class="yp-h-k">${i % 3 === 0 ? i : ''}</span>
+                </div>`;
+            }).join('');
+
+            // ===== 闪光点候选池：模板常备，数据触发才出现，最多展示 6 张 =====
+            const poolAll = [
+                // 高赞时刻
+                d.over1000 >= 1 ? { v: d.over1000, u: '条', label: '千赞动态', w: 40 } : null,
+                d.bestLike >= 1000 ? { v: d.bestLike, u: '赞', label: '单条最高赞', w: 38 } : null,
+                d.bestLike >= 500 ? { v: d.bestLike, u: '赞', label: '单条最高赞', w: 24 } : null,
+                d.over500 >= 3 ? { v: d.over500, u: '条', label: '破 500 赞', w: 33 } : null,
+                d.over500 >= 1 ? { v: d.over500, u: '条', label: '破 500 赞', w: 18 } : null,
+                d.over100 >= 10 ? { v: d.over100, u: '条', label: '破 100 赞', w: 30 } : null,
+                d.over100 >= 3 ? { v: d.over100, u: '条', label: '破 100 赞', w: 17 } : null,
+                // 坚持与自律
+                d.streak >= 100 ? { v: d.streak, u: '天', label: '连续更新', w: 36 } : null,
+                d.streak >= 30 ? { v: d.streak, u: '天', label: '连续更新', w: 28 } : null,
+                d.streak >= 7 ? { v: d.streak, u: '天', label: '连续更新', w: 15 } : null,
+                d.days >= 200 ? { v: d.days, u: '天', label: '都在更新', w: 26 } : null,
+                d.days >= 50 ? { v: d.days, u: '天', label: '都在更新', w: 13 } : null,
+                d.activeMonths >= 12 ? { v: d.activeMonths, u: '个月', label: '月月都有更新', w: 32 } : null,
+                d.coverage >= 80 ? { v: d.coverage, u: '%', label: '的日子里写下记录', w: 27 } : null,
+                d.coverage >= 40 ? { v: d.coverage, u: '%', label: '的日子里写下记录', w: 12 } : null,
+                d.days >= 30 && d.longestGap <= 3 ? { v: d.longestGap, u: '天', label: '最长的一次停更', w: 22 } : null,
+                // 产出体量
+                d.total >= 1000 ? { v: d.total, u: '条', label: '一年发布', w: 31 } : null,
+                d.years >= 3 ? { v: d.years, u: '年', label: '在即刻记录', w: 30 } : null,
+                d.years >= 2 ? { v: d.years, u: '年', label: '在即刻记录', w: 18 } : null,
+                d.words >= 100000 ? { v: d.words, u: '字', label: '写下', w: 29 } : null,
+                d.words >= 30000 ? { v: d.words, u: '字', label: '写下', w: 15 } : null,
+                d.maxDay.n >= 10 ? { v: d.maxDay.n, u: '条', label: '单日最高产', w: 20 } : null,
+                d.monthTop.n >= 50 ? { v: d.monthTop.n, u: '条', label: '最猛的一个月', w: 19 } : null,
+                d.longest >= 800 ? { v: d.longest, u: '字', label: '最长的一条', w: 18 } : null,
+                d.longPosts >= 20 ? { v: d.longPosts, u: '条', label: '超过 300 字的长文', w: 17 } : null,
+                // 互动
+                d.avgLikes >= 100 ? { v: d.avgLikes, u: '赞', label: '平均每条获赞', w: 25 } : null,
+                d.avgLikes >= 20 ? { v: d.avgLikes, u: '赞', label: '平均每条获赞', w: 13 } : null,
+                d.likes >= 10000 ? { v: d.likes, u: '赞', label: '一年收获', w: 23 } : null,
+                d.comments >= 100 ? { v: d.comments, u: '条评论', label: '被认真讨论', w: 27 } : null,
+                d.comments >= 20 ? { v: d.comments, u: '条评论', label: '被认真讨论', w: 12 } : null,
+                d.reposts >= 20 ? { v: d.reposts, u: '次转发', label: '被人转发', w: 25 } : null,
+                d.reposts >= 5 ? { v: d.reposts, u: '次转发', label: '被人转发', w: 12 } : null,
+                d.shares >= 20 ? { v: d.shares, u: '次分享', label: '被人分享', w: 18 } : null,
+                d.picPosts >= 50 ? { v: d.picPosts, u: '条', label: '带着图发布', w: 21 } : null,
+                d.picPosts >= 10 ? { v: d.picPosts, u: '条', label: '带着图发布', w: 10 } : null,
+                d.originals >= 100 ? { v: d.originals, u: '条', label: '原创动态', w: 16 } : null,
+                d.zero === 0 && d.total >= 20 ? { v: d.total, u: '条', label: '条条都有人点赞', w: 21 } : null,
+                // 写作习惯
+                d.nightCount >= 30 ? { v: d.nightCount, u: '条', label: '写于凌晨', w: 17 } : null,
+                d.nightCount >= 10 ? { v: d.nightCount, u: '条', label: '写于凌晨', w: 8 } : null,
+                d.weekend >= 100 ? { v: d.weekend, u: '条', label: '写在周末', w: 15 } : null,
+                d.weekdayTop.n >= 1 ? { v: d.weekdayTop.n, u: '条', label: `都写在${d.weekdayTop.label}`, w: 14 } : null,
+                d.avgWords >= 300 ? { v: d.avgWords, u: '字', label: '平均每条', w: 16 } : null,
+                d.avgWords >= 100 ? { v: d.avgWords, u: '字', label: '平均每条', w: 8 } : null,
+                // 社交半径
+                d.circleCount >= 8 ? { v: d.circleCount, u: '个', label: '圈子留下脚印', w: 17 } : null,
+                d.circleCount >= 3 ? { v: d.circleCount, u: '个', label: '圈子留下脚印', w: 10 } : null,
+                d.tagTop && d.tagTop.count >= 10 ? { v: d.tagTop.count, u: '条', label: `都在 ${d.tagTop.name}`, w: 16 } : null,
+                d.mostReposted && d.mostReposted.reposts >= 5 ? { v: d.mostReposted.reposts, u: '次', label: '单条被转发最多', w: 16 } : null,
+                d.peak.count > 0 ? { v: d.peak.count, u: '条', label: `都在 ${d.peakLabel}`, w: 15 } : null,
+                d.tagCount >= 10 ? { v: d.tagCount, u: '个', label: '话题被你带起来', w: 9 } : null,
+                d.spanDays >= 300 ? { v: d.days, u: '天', label: '记录横跨一整年', w: 12 } : null,
+            ].filter(Boolean).sort((a, b) => b.w - a.w);
+
+            // 同一文案只保留权重最高的一条，避免重复卡片
+            const seenLabel = new Set();
+            const pool = [];
+            poolAll.forEach((a) => {
+                if (seenLabel.has(a.label)) return;
+                seenLabel.add(a.label);
+                pool.push(a);
+            });
+            const topPool = pool.slice(0, 6);
+
+            const achHtml = topPool.map((a, i) => {
+                const m = posterMetric(a.v, a.u);
+                return `
+                <div class="yp-ach-c${i === 0 ? ' yp-ach-light' : ''}">
+                    <span class="yp-ach-v">${m.v}<span class="yp-u">${m.u}</span></span>
+                    <span class="yp-ach-l" data-e="ach-${i}">${a.label}</span>
+                </div>`;
+            }).join('');
+
+            // 一周节奏 / 点赞分布 / 篇幅分布：同样按需出现
+            const weekdayMax = Math.max(1, ...d.weekdays);
+            const weekdayShare = d.total ? Math.round(d.weekdayTop.n / d.total * 100) : 0;
+            const weekdayNames = ['一', '二', '三', '四', '五', '六', '日'];
+            const weekdayHtml = d.weekdays.map((n, i) => `
+                <div class="yp-h${i === d.weekdayTop.i ? ' yp-h-hot' : ''}">
+                    <u style="height:${n ? Math.max(6, Math.round(n / weekdayMax * 100)) : 2}%"></u>
+                    <span class="yp-h-k">周${weekdayNames[i]}</span>
+                </div>`).join('');
+
+            // 只呈现有数据的分档，0 条的行不出现（不给作者添堵）
+            const likeRows = [
+                { name: '50 赞以上', n: d.over50 },
+                { name: '100 赞以上', n: d.over100 },
+                { name: '500 赞以上', n: d.over500 },
+                { name: '1000 赞以上', n: d.over1000 },
+            ].filter(r => r.n > 0);
+            const likeMax = Math.max(1, ...likeRows.map(r => r.n));
+            const likeRowsHtml = likeRows.map(r => `
+                <div class="yp-crow">
+                    <span class="yp-cname">${r.name}</span>
+                    <div class="yp-track"><u style="width:${Math.max(2, Math.round(r.n / likeMax * 100))}%"></u></div>
+                    <span class="yp-cnum">${posterNum(r.n)} 条</span>
+                </div>`).join('');
+
+            const respRows = [
+                { name: '收到评论', n: d.comments, u: '条' },
+                { name: '被转发', n: d.reposts, u: '次' },
+                { name: '被分享', n: d.shares, u: '次' },
+                { name: '配图发布', n: d.picPosts, u: '条' },
+            ].filter(r => r.n > 0);
+            const respMax = Math.max(1, ...respRows.map(r => r.n));
+            const respRowsHtml = respRows.map(r => `
+                <div class="yp-crow">
+                    <span class="yp-cname">${r.name}</span>
+                    <div class="yp-track"><u style="width:${Math.max(2, Math.round(r.n / respMax * 100))}%"></u></div>
+                    <span class="yp-cnum">${posterNum(r.n)} ${r.u}</span>
+                </div>`).join('');
+
+            const lenRows = [
+                { name: '长文（300 字以上）', n: d.longPosts },
+                { name: '中篇（100-300 字）', n: d.midPosts },
+                { name: '短句（100 字以内）', n: d.shortPosts },
+            ].filter(r => r.n > 0);
+            const lenMax = Math.max(1, ...lenRows.map(r => r.n));
+            const lenRowsHtml = lenRows.map(r => `
+                <div class="yp-crow">
+                    <span class="yp-cname">${r.name}</span>
+                    <div class="yp-track"><u style="width:${Math.max(2, Math.round(r.n / lenMax * 100))}%"></u></div>
+                    <span class="yp-cnum">${posterNum(r.n)} 条</span>
+                </div>`).join('');
+
+            // ===== 版块编排：按作者最关心的次序固定铺开，数据触发才出现 =====
+            // 顺序：骄傲时刻 → 圈子三榜 → 一年节奏 → 读者回响 → 话题收尾
+            const cands = [];
+            const peakPct = Math.round(d.peak.count / d.total * 100);
+            // 圈子三个榜：发得最多 / 点赞最多 / 写得最多，各自独立成板块
+            const circleBoard = (title, en, key, unit) => {
+                const list = d.circles.slice()
+                    .sort((a, b) => (b[key] || 0) - (a[key] || 0) || b.count - a.count)
+                    .slice(0, 3)
+                    .filter(c => (c[key] || 0) > 0);
+                if (list.length < 2) return;
+                const max = Math.max(1, ...list.map(c => c[key] || 0));
+                const rows = list.map(c => {
+                    const m = posterMetric(c[key] || 0, unit);
+                    return `
+                <div class="yp-crow">
+                    <span class="yp-cname">${c.name}</span>
+                    <div class="yp-track"><u style="width:${Math.max(6, Math.round((c[key] || 0) / max * 100))}%"></u></div>
+                    <span class="yp-cnum">${m.v}<span class="yp-u">${m.u}</span></span>
+                </div>`;
+                }).join('');
+                return `
+                <div class="yp-sec">
+                    <h2 class="yp-h2"><i></i><em class="yp-h2t" data-e="t-${key}-circle">${title}</em><span>${en}</span></h2>
+                    <div class="yp-crows">${rows}</div>
+                </div>`;
+            };
+            // 三个圈子榜打包成一个候选，保证同时出现、版面连续
+            const circleBoardsHtml = [
+                circleBoard('发得最多的圈子', 'TOP CIRCLES', 'count', '条'),
+                circleBoard('点赞最多的圈子', 'TOP CIRCLES', 'likes', '赞'),
+                circleBoard('字数最多的圈子', 'TOP CIRCLES', 'words', '字'),
+            ].filter(Boolean).join('');
+            if (circleBoardsHtml) {
+                cands.push({ order: 30, html: circleBoardsHtml });
+            }
+            // 一年的节奏：月度 → 时段，两张图连着读
+            cands.push({
+                order: 40,
+                html: `
+                <div class="yp-sec">
+                    <h2 class="yp-h2"><i></i><em class="yp-h2t" data-e="t-months">每月发布条数</em><span>MONTHS</span></h2>
+                    <div class="yp-months">${monthsHtml}</div>
+                    ${d.monthTop.label ? `<p class="yp-concl" data-e="c-months">最猛的是 <b>${d.monthTop.label}</b>，一个月发了 <b>${d.monthTop.n}</b> 条</p>` : ''}
+                </div>`,
+            });
+            cands.push({
+                order: 50,
+                html: `
+                <div class="yp-sec">
+                    <h2 class="yp-h2"><i></i><em class="yp-h2t" data-e="t-peak">你一天里的高光时段</em><span>GOLDEN HOURS</span></h2>
+                    <div class="yp-hours">${hoursHtml}</div>
+                    <p class="yp-concl" data-e="c-peak">你最常在 <b>${d.peakLabel}</b> 出现<br>这段时间写了 <b>${d.peak.count}</b> 条${peakPct >= 50 ? `，占全年的 <b>${peakPct}%</b>` : ''}</p>
+                </div>`,
+            });
+            if (d.best && d.best.likes) {
+                cands.push({
+                    order: 20,
+                    html: `
+                <div class="yp-sec yp-sec-lead">
+                    <h2 class="yp-h2"><i></i><em class="yp-h2t" data-e="t-best">最多人点赞的那一条</em><span>MOST LIKED</span></h2>
+                    <div class="yp-best">
+                        <p class="yp-best-text" data-e="best-text">“${d.best.text}”</p>
+                        <div class="yp-best-foot"><span>${d.best.date}</span><span class="yp-best-like">${posterNum(d.best.likes)} 个赞</span></div>
+                    </div>
+                </div>`,
+                });
+            }
+            if (topPool.length) {
+                cands.push({
+                    order: 10,
+                    html: `
+                <div class="yp-sec yp-sec-lead">
+                    <h2 class="yp-h2"><i></i><em class="yp-h2t" data-e="t-ach">你的年度闪光点</em><span>HIGHLIGHTS</span></h2>
+                    <div class="yp-ach">${achHtml}</div>
+                    ${d.hit100 ? `<p class="yp-concl" data-e="c-hit100">第一次收到 100 个赞，是在 <b>${d.hit100}</b></p>` : ''}
+                </div>`,
+                });
+            }
+            if (d.total >= 20 && d.weekdayTop.n > 0) {
+                cands.push({
+                    order: 60,
+                    html: `
+                <div class="yp-sec yp-sec-minor">
+                    <h2 class="yp-h2"><i></i><em class="yp-h2t" data-e="t-week">你一周里的节奏</em><span>WEEKDAYS</span></h2>
+                    <div class="yp-hours">${weekdayHtml}</div>
+                    <p class="yp-concl" data-e="c-week">写得最多的是 <b>${d.weekdayTop.label}</b>，全年 <b>${d.weekdayTop.n}</b> 条${weekdayShare >= 50 ? `，占了全年的 <b>${weekdayShare}%</b>` : ''}</p>
+                </div>`,
+                });
+            }
+            if (likeRows.length >= 2) {
+                // 占比只在过半时才说，少量数据只讲事实，避免"看着很惨"
+                const likeShare = d.total ? Math.round(d.over50 / d.total * 100) : 0;
+                cands.push({
+                    order: 80,
+                    html: `
+                <div class="yp-sec yp-sec-minor">
+                    <h2 class="yp-h2"><i></i><em class="yp-h2t" data-e="t-like">动态的点赞分布</em><span>APPLAUSE</span></h2>
+                    <div class="yp-crows">${likeRowsHtml}</div>
+                    <p class="yp-concl" data-e="c-like">全年有 <b>${d.over50}</b> 条动态收到了 50 个以上的赞${likeShare >= 50 ? `，占了 <b>${likeShare}%</b>` : ''}</p>
+                </div>`,
+                });
+            }
+            if (respRows.length >= 2) {
+                cands.push({
+                    order: 90,
+                    html: `
+                <div class="yp-sec yp-sec-minor">
+                    <h2 class="yp-h2"><i></i><em class="yp-h2t" data-e="t-resp">这些动态，被人认真回应过</em><span>RESPONSES</span></h2>
+                    <div class="yp-crows">${respRowsHtml}</div>
+                    ${d.comments >= 10 ? `<p class="yp-concl" data-e="c-resp">一共收到 <b>${posterNum(d.comments)}</b> 条评论，平均每条 <b>${Math.max(1, Math.round(d.comments / d.total))}</b> 条</p>` : ''}
+                </div>`,
+                });
+            }
+            if (lenRows.length >= 2) {
+                cands.push({
+                    order: 70,
+                    html: `
+                <div class="yp-sec yp-sec-minor">
+                    <h2 class="yp-h2"><i></i><em class="yp-h2t" data-e="t-len">你写下的长度</em><span>WRITING</span></h2>
+                    <div class="yp-crows">${lenRowsHtml}</div>
+                    <p class="yp-concl" data-e="c-len">最长的一条写了 <b>${posterNum(d.longest)}</b> 字，平均每条 <b>${posterNum(d.avgWords)}</b> 字</p>
+                </div>`,
+                });
+            }
+            if (d.tags.length) {
+                cands.push({
+                    order: 110,
+                    html: `
+                <div class="yp-sec yp-sec-minor">
+                    <h2 class="yp-h2"><i></i><em class="yp-h2t" data-e="t-tags">你最常提起的话题</em><span>TOPICS</span></h2>
+                    <div class="yp-tags">${d.tags.map((t, i) => `<span class="yp-tag${i === 0 ? ' yp-tag-on' : ''}">${t}</span>`).join('')}</div>
+                </div>`,
+                });
+            }
+            if (d.mostTalked && d.mostTalked.n >= 10) {
+                cands.push({
+                    order: 100,
+                    html: `
+                <div class="yp-sec yp-sec-minor">
+                    <h2 class="yp-h2"><i></i><em class="yp-h2t" data-e="t-talk">最热闹的那一条</em><span>MOST DISCUSSED</span></h2>
+                    <div class="yp-best">
+                        <p class="yp-best-text" data-e="talk-text">“${d.mostTalked.text}”</p>
+                        <div class="yp-best-foot"><span>${d.mostTalked.date}</span><span class="yp-best-like">${posterNum(d.mostTalked.n)} 条评论 · ${posterNum(d.mostTalked.likes)} 赞</span></div>
+                    </div>
+                </div>`,
+                });
+            }
+            // 全部按固定次序铺开：顺序稳定，读者每次翻到的位置一致
+            const extrasHtml = cands.sort((a, b) => a.order - b.order).map((c) => c.html).join('');
+
+            return `<div class="yp-band"><span>${d.year} 年度即刻动态总结</span></div>
+            <div class="yp-pad">
+                <div class="yp-meta">
+                    <span data-e="meta-gen">统计于 <b>${d.genDate}</b></span>
+                    <span>${d.range}</span>
+                </div>
+                <h1 class="yp-title">@${d.nickname}</h1>
+                <p class="yp-lede" data-e="lede">这一年，写下了 <b>${d.total}</b> 条动态${d.maxDay.label ? `，最多的一天是 <b>${d.maxDay.label}</b>，一口气写了 <b>${d.maxDay.n}</b> 条` : ''}</p>
+
+                <div class="yp-hero">
+                    <div class="yp-cell yp-cell-main">
+                        <span class="yp-k">发布了</span>
+                        <span class="yp-v${totalCls}">${totalTxt}<span class="yp-u">${totalUnit}</span></span>
+                    </div>
+                    <div class="yp-cell">
+                        <span class="yp-k">写下了</span>
+                        <span class="yp-v${sideCls}">${words.v}<span class="yp-u">${words.u}</span></span>
+                    </div>
+                    <div class="yp-cell">
+                        <span class="yp-k">收获了</span>
+                        <span class="yp-v${sideCls}">${likes.v}<span class="yp-u">${likes.u}</span></span>
+                    </div>
+                </div>
+
+                ${extrasHtml}
+
+                <div class="yp-cta">
+                    <div class="yp-cta-k">MORE ON JIKE</div>
+                    <div class="yp-cta-main" data-e="cta-main">即刻关注 <b>${POSTER_BRAND}</b></div>
+                    <div class="yp-cta-row">
+                        <div class="yp-cta-left">
+                            <div class="yp-cta-steps">
+                                <div class="yp-cta-step" data-e="step1"><i>1</i><span>即刻扫码或搜索「${POSTER_BRAND}」并关注</span></div>
+                                <div class="yp-cta-step" data-e="step2"><i>2</i><span>发一条动态，<b>@${POSTER_BRAND}</b></span></div>
+                                <div class="yp-cta-step" data-e="step3"><i>3</i><span>帮你整理这一年的记录成长</span></div>
+                            </div>
+                        </div>
+                        <div class="yp-cta-qr">
+                            <img src="data:image/png;base64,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" alt="即刻二维码">
+                        </div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        function renderYearPoster() {
+            const d = posterData();
+            if (!d) {
+                yearPosterEl.innerHTML = `<div class="yp-band"><span>年度即刻动态总结</span></div>
+                <div class="yp-pad">
+                    <h1 class="yp-title">还没有数据<em>等待你的这一年</em></h1>
+                    <p class="yp-lede">上传即刻动态导出文件后，这里会自动生成一张年度总结长图</p>
+                </div>`;
+            } else {
+                yearPosterEl.innerHTML = buildPosterHtml(d);
+                applyPosterEdits();
+            }
+            fitPoster();
+            posterSaveBtn.disabled = !d;
+        }
+
+        // 海报文案可编辑：重绘后把改过的内容还原回去
+        function applyPosterEdits() {
+            yearPosterEl.querySelectorAll('[data-e]').forEach((el) => {
+                const k = el.getAttribute('data-e');
+                if (posterEdits[k] !== undefined) el.innerHTML = posterEdits[k];
+                el.setAttribute('contenteditable', 'true');
+                el.setAttribute('spellcheck', 'false');
+            });
+        }
+
+        yearPosterEl.addEventListener('input', (e) => {
+            const el = e.target.closest('[data-e]');
+            if (!el) return;
+            posterEdits[el.getAttribute('data-e')] = el.innerHTML;
+            // 文案改长改短会改变海报高度，重新算一次缩放
+            requestAnimationFrame(fitPoster);
+        });
+
+        $('posterResetBtn').addEventListener('click', () => {
+            Object.keys(posterEdits).forEach((k) => delete posterEdits[k]);
+            renderYearPoster();
+            showToast('已恢复默认文案', 1600);
+        });
+
+        // 按容器宽度等比缩放预览，海报本身始终按 1920 排版
+        function fitPoster() {
+            const stageW = posterStageEl.clientWidth;
+            const posterH = yearPosterEl.offsetHeight;
+            if (!stageW || !posterH) return;
+            const k = stageW / 1920;
+            posterZoomEl.style.transform = `scale(${k})`;
+            posterStageEl.style.height = Math.round(posterH * k) + 'px';
+            railMetaEl.textContent = `${POSTER_EXPORT_W} × ${Math.round(posterH * POSTER_EXPORT_SCALE)}`;
+        }
+
+        $('posterBtn').addEventListener('click', () => {
+            // 左栏是独立滚动容器，直接让海报回到视野顶部
+            posterStageEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        window.addEventListener('resize', fitPoster);
+
+        // 用 foreignObject + canvas 导出 2 倍高清 JPG（不依赖任何外部库）
+        let posterExporting = false;
+        async function savePosterImage() {
+            if (posterExporting) return;
+            if (!posterData()) { showToast('先上传数据再导出图片', 2000); return; }
+            posterExporting = true;
+            showToast('正在生成高清图片…', 8000);
+            try {
+                const w = yearPosterEl.offsetWidth || 1920;
+                const h = yearPosterEl.offsetHeight;
+                const css = Array.from(document.querySelectorAll('style')).map(el => el.textContent).join('\n');
+                const holder = document.createElement('div');
+                holder.setAttribute('xmlns', 'http://www.w3.org/1999/xhtml');
+                holder.style.width = w + 'px';
+                holder.innerHTML = '<style>' + css + '</style>' + yearPosterEl.outerHTML;
+                const xml = new XMLSerializer().serializeToString(holder);
+                const scale = POSTER_EXPORT_SCALE;
+                const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="${w}" height="${h}">${xml}</foreignObject></svg>`;
+                const img = new Image();
+                img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+                await img.decode();
+                const canvas = document.createElement('canvas');
+                canvas.width = w * scale;
+                canvas.height = h * scale;
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#0b0b0e';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                const blob = await new Promise((res) => canvas.toBlob(res, 'image/jpeg', 0.98));
+                if (!blob) throw new Error('画布导出失败');
+                const d = posterData() || {};
+                const safeName = String(d.nickname || '即刻用户').replace(/[\\/:*?"<>|]/g, '').trim() || '即刻用户';
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${safeName}-即刻${d.year || ''}年度报告.jpg`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 8000);
+                showToast(`✅ 已导出 ${canvas.width} × ${canvas.height} 高清图`, 4000);
+            } catch (err) {
+                showToast('导出失败：' + ((err && err.message) || err), 5000);
+            }
+            posterExporting = false;
+        }
+        posterSaveBtn.addEventListener('click', savePosterImage);
+
         function updateStats() {
-            const s = S(); const cfg = CFG();
+            const s = S();
             const threshold = s.filter.minLike || 0;
             const minWords = s.filter.minWords || 0;
             const vis = s.allPosts.filter(p => {
@@ -1026,19 +2392,10 @@
                 if (!matchTimeFilter(p)) return false;
                 return true;
             });
-            const total = s.allPosts.length;
-            const filteredCount = vis.length;
-            const inspired = vis.filter(p => {
-                const idx = s.allPosts.findIndex(q => q.id === p.id);
-                return s.marked[idx] || false;
-            }).length;
-            const tl = formatTimeLabel();
-            const prefix = tl ? (tl.endsWith('天') ? `${tl} · ` : `${tl} · `) : '';
-            statsInfo.innerHTML =
-                `${prefix}总数 ${total} 条 · 过滤后 <span class="highlight">${filteredCount}</span> 条 · 有启发 <span class="highlight">${inspired}</span> 条`;
+            paintStats(vis);
         }
 
-        function renderFeedWithMark(posts, markArray) {
+        function renderFeed(posts) {
             const s = S(); const cfg = CFG();
             if (!posts || posts.length === 0) {
                 feedContainer.innerHTML = `
@@ -1051,13 +2408,7 @@
                 return;
             }
 
-            const total = s.allPosts.length;
-            const filteredCount = posts.length;
-            const inspired = markArray.filter(m => m === true).length;
-            const tl = formatTimeLabel();
-            const prefix = tl ? (tl.endsWith('天') ? `${tl} · ` : `${tl} · `) : '';
-            statsInfo.innerHTML =
-                `${prefix}总数 ${total} 条 · 过滤后 <span class="highlight">${filteredCount}</span> 条 · 有启发 <span class="highlight">${inspired}</span> 条`;
+            paintStats(posts);
 
             let html = '';
             posts.forEach((post, index) => {
@@ -1076,9 +2427,11 @@
                 const wordCount = countWords(content);
                 const wordLabel = `${wordCount}字`;
                 const bodyHtml = content.replace(/\n/g, '<br>');
-                const isMarked = markArray[index] || false;
                 const authorTag = (cfg.showAuthorTag && screenName)
                     ? `<span class="feed-author" title="${screenName}">${screenName}</span>`
+                    : '';
+                const circleTag = post.circle
+                    ? `<span class="feed-circle-slot"><span class="feed-circle" title="所属圈子">${post.circle}</span></span>`
                     : '';
 
                 html += `<div class="feed-card" data-id="${id}" data-index="${index}">
@@ -1101,8 +2454,8 @@
                         <button class="expand-btn" data-id="${id}">展开</button>
                     </div>
                     <div class="entry-actions">
-                        <button class="btn-sm mark-btn ${isMarked ? 'marked' : ''}" data-mark-id="${id}">${isMarked ? '✅ 有启发' : '💡 有启发'}</button>
                         <button class="btn-sm hide-btn" data-hide-id="${id}">✕ 删除</button>
+                        ${circleTag}
                         <a href="${link}" target="_blank" rel="noopener" class="feed-link">
                             <svg viewBox="0 0 24 24">
                                 <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
@@ -1146,9 +2499,6 @@
             feedContainer.querySelectorAll('.feed-body-collapsible').forEach(el => {
                 el.addEventListener('dblclick', () => doExpand(el.dataset.id));
             });
-            feedContainer.querySelectorAll('[data-mark-id]').forEach(btn => {
-                btn.addEventListener('click', () => doMark(btn.dataset.markId));
-            });
             feedContainer.querySelectorAll('[data-hide-id]').forEach(btn => {
                 btn.addEventListener('click', () => doHide(btn.dataset.hideId));
             });
@@ -1166,22 +2516,6 @@
                     card.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
                 }));
             }
-        }
-        function doMark(id) {
-            const s = S();
-            const idx = s.allPosts.findIndex(p => p.id === id);
-            if (idx === -1) return;
-            s.marked[idx] = !s.marked[idx];
-            const card = feedContainer.querySelector(`.feed-card[data-id="${id}"]`);
-            if (card) {
-                const b = card.querySelector('[data-mark-id="' + id + '"]');
-                if (b) {
-                    b.textContent = s.marked[idx] ? '✅ 有启发' : '💡 有启发';
-                    b.classList.toggle('marked', s.marked[idx]);
-                }
-            }
-            updateStats(); saveState();
-            showToast(s.marked[idx] ? '已标记有启发' : '已取消标记', 1500);
         }
         function doHide(id) {
             S().hiddenIds.add(id);
@@ -1204,20 +2538,16 @@
                 return true;
             });
             visible.sort((a, b) => (b.likeCount || 0) - (a.likeCount || 0));
-            const newMarked = visible.map(p => {
-                const idx = s.allPosts.findIndex(q => q.id === p.id);
-                return s.marked[idx] || false;
-            });
-            renderFeedWithMark(visible, newMarked);
+            renderFeed(visible);
         }
 
         // ============ 解析并加载 ============
         function parseAndUpdate(text, fileName) {
             const cfg = CFG(); const s = S();
             if (!text || !text.trim()) {
-                s.allPosts = []; s.hiddenIds.clear(); s.marked = []; s.editedTitles = {};
+                s.allPosts = []; s.hiddenIds.clear(); s.editedTitles = {};
                 setNicknameDisplay('');
-                renderFeedWithMark([], []);
+                renderFeed([]);
                 setUploadStatus('未上传');
                 s.currentFileName = '';
                 saveState();
@@ -1235,17 +2565,9 @@
             const parsed = splitJsonTextSmart(text);
             const normalized = parsed.map(x => cfg.normalize(x));
             const valid = normalized.filter(p => p && p.content !== undefined);
-            const seen = new Set();
-            const unique = [];
-            const oldMarkMap = new Map();
-            s.allPosts.forEach((p, idx) => { if (s.marked[idx]) oldMarkMap.set(p.id, true); });
-            for (const p of valid) {
-                if (p.content) p.content = cleanText(p.content);
-                if (p.id && !seen.has(p.id)) { seen.add(p.id); unique.push(p); }
-                else if (!p.id) unique.push(p);
-            }
+            const deduped = dedupePosts(valid);
+            const unique = deduped.posts;
             s.allPosts = unique;
-            s.marked = unique.map(p => oldMarkMap.has(p.id) ? true : false);
             s.hiddenIds.clear();
             s.editedTitles = {};
             s.currentFileName = fileName || '';
@@ -1257,7 +2579,8 @@
                 showToast('⚠️ 未能解析出有效数据，请检查 JSON 格式', 3000);
             } else {
                 setUploadStatus(`✅ ${fileName || '文件'} (${unique.length}条)`, 'success');
-                showToast(`✅ 成功加载 ${unique.length} 条动态`, 2000);
+                const dupTip = deduped.removed > 0 ? `，已去重 ${deduped.removed} 条` : '';
+                showToast(`✅ 成功加载 ${unique.length} 条动态${dupTip}`, 2000);
             }
         }
 
@@ -1297,10 +2620,10 @@
             e.preventDefault(); uploadArea.style.borderColor = '#4b8bf7';
         });
         uploadArea.addEventListener('dragleave', () => {
-            uploadArea.style.borderColor = '#333';
+            uploadArea.style.borderColor = '#35507d';
         });
         uploadArea.addEventListener('drop', (e) => {
-            e.preventDefault(); uploadArea.style.borderColor = '#333';
+            e.preventDefault(); uploadArea.style.borderColor = '#35507d';
             const files = e.dataTransfer.files;
             if (files.length === 0) return;
             const f = files[0];
@@ -1327,18 +2650,7 @@
             if (vis.length === 0) { showToast('没有可复制的内容', 2500); return; }
             vis.sort((a, b) => (b.likeCount || 0) - (a.likeCount || 0));
 
-            const hasMarked = s.marked.some(m => m === true);
-            let selected;
-            if (hasMarked) {
-                selected = vis.filter(p => {
-                    const idx = s.allPosts.findIndex(q => q.id === p.id);
-                    return s.marked[idx] || false;
-                });
-            } else selected = vis;
-
-            if (selected.length === 0) { showToast('没有标记的条目', 2500); return; }
-
-            const lines = selected.map((post, idx) => {
+            const lines = vis.map((post, idx) => {
                 const title = s.editedTitles[post.id] || getTitlePreview(post.content, cfg.titlePreviewLength);
                 const link = buildLink(post.id);
                 const top = String(idx + 1).padStart(3, '0');
@@ -1361,21 +2673,12 @@
             }
         });
 
-        clearMarksBtn.addEventListener('click', () => {
-            if (S().marked.length === 0 || S().marked.every(v => v === false)) {
-                showToast('没有需要清除的启发标记', 1500); return;
-            }
-            S().marked.fill(false);
-            renderWithFilter(); saveState();
-            showToast('已清除所有启发标记', 1500);
-        });
-
         clearBtn.addEventListener('click', () => {
             const s = S(); const cfg = CFG();
-            s.allPosts = []; s.hiddenIds.clear(); s.marked = []; s.editedTitles = {};
+            s.allPosts = []; s.hiddenIds.clear(); s.editedTitles = {};
             s.currentFileName = '';
             setNicknameDisplay('');
-            renderFeedWithMark([], []);
+            renderFeed([]);
             setUploadStatus('未上传');
             localStorage.removeItem(cfg.storageKey);
             showToast('已清空所有数据', 1500);
@@ -1383,6 +2686,7 @@
 
         // ============ 存储（按 tab 命名空间隔离） ============
         let restoring = false;
+        let staleCache = false;
         function saveState() {
             if (restoring) return;
             const cfg = CFG(); const s = S();
@@ -1390,7 +2694,6 @@
                 const state = {
                     allPosts: s.allPosts,
                     hiddenIds: [...s.hiddenIds],
-                    marked: s.marked,
                     editedTitles: s.editedTitles,
                     filter: { ...s.filter },
                     userNickname: s.userNickname,
@@ -1406,18 +2709,22 @@
                 if (!raw) return false;
                 const st = JSON.parse(raw);
                 if (!st.allPosts || st.allPosts.length === 0) return false;
-                s.allPosts = st.allPosts;
+                // 恢复时也去重，兼容历史遗留的重复数据
+                const deduped = dedupePosts(st.allPosts);
+                s.allPosts = deduped.posts;
                 s.hiddenIds = new Set(st.hiddenIds || []);
-                s.marked = st.marked || [];
                 s.editedTitles = st.editedTitles || {};
                 s.filter = { ...cfg.defaults, ...(st.filter || {}) };
                 // 兼容老字段
                 if (st.minLike !== undefined) s.filter.minLike = st.minLike;
                 if (st.minWords !== undefined) s.filter.minWords = st.minWords;
                 if (st.startDate !== undefined) s.filter.startDate = st.startDate;
+                if (st.endDate !== undefined) s.filter.endDate = st.endDate;
                 if (st.filterDays !== undefined) s.filter.filterDays = st.filterDays;
                 s.userNickname = st.userNickname || '';
                 s.currentFileName = st.fileName || '';
+                // 改动前保存的缓存没有 circle 字段，无法反推圈子，只能提示重新上传
+                if (st.allPosts.some(p => p && !Object.prototype.hasOwnProperty.call(p, 'circle'))) staleCache = true;
                 return true;
             } catch (_) { return false; }
         }
@@ -1435,6 +2742,7 @@
             });
             document.title = cfg.title.replace(/^[^\u4e00-\u9fa5A-Za-z]+/, '') || '即刻';
             pageTitleEl.textContent = cfg.title;
+            pageTitleEl.style.display = cfg.title ? '' : 'none';
             hintBox.innerHTML = cfg.hintHtml;
 
             // 昵称 / 上传状态 / 筛选栏
@@ -1478,7 +2786,11 @@
             switchTab('personal');
 
             if (hadPersonal) {
-                showToast('📂 已恢复上次的数据', 2000);
+                if (staleCache) {
+                    showToast('旧缓存没有圈子信息，请重新上传文件后才会显示圈子标签', 4000);
+                } else {
+                    showToast('📂 已恢复上次的数据', 2000);
+                }
             } else if (!hadPersonal && !hadHot) {
                 feedContainer.innerHTML = `
                     <div class="empty-state">
