@@ -52,6 +52,13 @@
             flex-shrink: 0;
         }
 
+        #sidebar-title-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            min-width: 0;
+        }
+
         #sidebar-header h3 {
             font-size: 16px;
             font-weight: normal;
@@ -62,20 +69,27 @@
             background: none;
             border: none;
             color: #fff;
-            font-size: 22px;
+            font-size: 28px;
             cursor: pointer;
-            padding: 0 4px;
+            padding: 0 6px;
             line-height: 1;
+            min-width: 38px;
+            min-height: 38px;
+            border-radius: 6px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
         }
 
         #newDocBtn:hover {
             color: #8cf;
+            background-color: #3a3a3a;
         }
 
         #sidebar-header-actions {
             display: flex;
             align-items: center;
-            gap: 2px;
+            gap: 6px;
         }
 
         #sidebarLockBtn {
@@ -87,11 +101,18 @@
             display: inline-flex;
             align-items: center;
             justify-content: center;
+            min-width: 38px;
+            min-height: 38px;
+            border-radius: 6px;
+        }
+
+        #sidebarLockBtn:hover {
+            background-color: #3a3a3a;
         }
 
         #sidebarLockBtn .sidebar-svg {
-            width: 16px;
-            height: 16px;
+            width: 22px;
+            height: 22px;
             fill: #aaa;
             transition: fill 0.15s;
             display: block;
@@ -116,6 +137,17 @@
         #sidebarBackupBtn:hover,
         #sidebarRestoreBtn:hover {
             color: #feda05;
+        }
+
+        /* 侧边栏底部：低频操作（备份/恢复） */
+        #sidebar-footer {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 18px;
+            padding: 10px 16px;
+            border-top: 1px solid #444;
+            flex-shrink: 0;
         }
 
         /* 侧边栏收起状态 */
@@ -366,7 +398,7 @@
             padding-bottom: 20px;
             flex: 1;
             min-height: 0;
-            overflow: hidden;
+            overflow: visible;
             margin-top: 0;
             position: relative;
 
@@ -387,13 +419,10 @@
             position: relative;
         }
 
+        /* 备注挂件：锚定在输入框列右侧，随输入框移动，无抖动 */
         #note-panel {
-            width: 150px;
-            height: 190px;
-            min-width: 100px;
-            min-height: 90px;
-            max-width: 600px;
-            max-height: 80vh;
+            width: 198px;
+            height: 50%;
             display: flex;
             flex-direction: column;
             background-color: #2d2a26;
@@ -402,9 +431,17 @@
             overflow: hidden;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
             position: absolute;
-            right: 24px;
-            top: 100px;
+            left: calc(100% + 24px);
+            top: 0;
+            right: auto;
             z-index: 20;
+            /* 先隐藏，等 JS 定好位置再显示，避免刷新时抖动 */
+            visibility: hidden;
+        }
+
+        /* 竖屏或右侧空间不足时隐藏备注 */
+        #note-panel.note-hidden {
+            display: none !important;
         }
 
         #note-panel::before {
@@ -429,19 +466,8 @@
             flex-shrink: 0;
             background-color: transparent;
             letter-spacing: 1px;
-            cursor: move;
+            cursor: default;
             user-select: none;
-        }
-
-        .note-resize-handle {
-            position: absolute;
-            right: 0;
-            bottom: 0;
-            width: 18px;
-            height: 18px;
-            cursor: nwse-resize;
-            background: linear-gradient(135deg, transparent 0%, transparent 50%, rgba(254, 218, 5, 0.4) 50%, rgba(254, 218, 5, 0.4) 60%, transparent 60%, transparent 70%, rgba(254, 218, 5, 0.3) 70%, rgba(254, 218, 5, 0.3) 80%, transparent 80%);
-            z-index: 2;
         }
 
         #noteArea {
@@ -1147,15 +1173,19 @@
 
     <div id="sidebar">
         <div id="sidebar-header">
-            <h3>✏️ 写字台</h3>
-            <div id="sidebar-header-actions">
-                <button id="sidebarBackupBtn" title="备份到本地 JSON">备份</button>
-                <button id="sidebarRestoreBtn" title="从 JSON 文件恢复">恢复</button>
-                <button id="sidebarLockBtn" title="折叠/展开侧边栏"></button>
+            <div id="sidebar-title-group">
+                <h3>✏️ 写字台</h3>
                 <button id="newDocBtn" title="新建文档">+</button>
+            </div>
+            <div id="sidebar-header-actions">
+                <button id="sidebarLockBtn" title="折叠/展开侧边栏"></button>
             </div>
         </div>
         <div id="doc-list"></div>
+        <div id="sidebar-footer">
+            <button id="sidebarBackupBtn" title="备份到本地 JSON">备份</button>
+            <button id="sidebarRestoreBtn" title="从 JSON 文件恢复">恢复</button>
+        </div>
     </div>
     <!-- 侧边栏收起状态下的悬浮展开把手 -->
     <button id="sidebarPeekBtn" title="展开文档列表"></button>
@@ -1181,11 +1211,10 @@
             <div id="editor-container">
                 <div id="read"><span id="readStats">全文 0 字 预计 0 分钟</span></div>
                 <div id="editor" contenteditable="true" autofocus></div>
-            </div>
-            <div id="note-panel">
-                <div id="note-header">📝 备注</div>
-                <textarea id="noteArea" placeholder="发布计划、平台记录、删除时间、未来计划…&#10;（备注不随正文复制，仅本文档可见）"></textarea>
-                <div class="note-resize-handle"></div>
+                <div id="note-panel">
+                    <div id="note-header">📝 备注</div>
+                    <textarea id="noteArea" placeholder="发布计划、平台记录、删除时间、未来计划…"></textarea>
+                </div>
             </div>
         </div>
     </div>

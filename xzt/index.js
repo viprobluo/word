@@ -58,8 +58,6 @@ document.addEventListener('DOMContentLoaded', function () {
     const replaceConfirmBtn = document.getElementById('replaceConfirmBtn');
     const noteArea = document.getElementById('noteArea');
     const notePanel = document.getElementById('note-panel');
-    const noteHeader = document.getElementById('note-header');
-    const noteResizeHandle = document.querySelector('.note-resize-handle');
 
 
     // ---------- 数据模型 ----------
@@ -1715,162 +1713,41 @@ leftCol.style.flexShrink = '0';
         noteSaveTimer = setTimeout(saveDocs, 600);
     });
 
-    // ---------- 备注面板：拖拽 + 缩放 + 位置记忆 ----------
-    function saveNoteLayout() {
-        try {
-            var layout = {
-                left: notePanel.style.left,
-                top: notePanel.style.top,
-                right: notePanel.style.right,
-                width: notePanel.style.width,
-                height: notePanel.style.height
-            };
-            setAppState({
-                noteLayout: {
-                    left: notePanel.style.left,
-                    top: notePanel.style.top,
-                    right: notePanel.style.right,
-                    width: notePanel.style.width,
-                    height: notePanel.style.height
-                }
-            });
-        } catch (e) { }
+    // ---------- 备注挂件：锚定输入框右侧（水平由 CSS 跟随，无抖动）----------
+    var NOTE_GAP = 24;      // 与输入框的水平间距（约为一个按钮宽度的一半）
+    var NOTE_WIDTH = 198;   // 备注面板宽度
+
+    function layoutNotePanel() {
+        if (!notePanel) return;
+        var row = document.getElementById('content-row');
+        if (!row) return;
+        var editorRect = editor.getBoundingClientRect();
+        var rowRect = row.getBoundingClientRect();
+        // 右侧可用空间（减去 content-row 右内边距 16px）
+        var spaceRight = (rowRect.right - 16) - editorRect.right;
+
+        // 竖屏电脑 或 右侧空间不足 → 隐藏备注
+        var isPortrait = window.innerHeight > window.innerWidth;
+        if (isPortrait || spaceRight < NOTE_GAP + NOTE_WIDTH + 8) {
+            notePanel.classList.add('note-hidden');
+            return;
+        }
+        notePanel.classList.remove('note-hidden');
+        // 水平位置由 CSS 固定跟随输入框列；这里只设纵向：顶部对齐输入框，高度为输入框 1/4
+        notePanel.style.top = editor.offsetTop + 'px';
+        notePanel.style.height = Math.max(70, Math.round(editor.offsetHeight / 4)) + 'px';
+        // 定位完成后才显示，避免刷新时出现初始位置抖动
+        notePanel.style.visibility = 'visible';
     }
 
-    function restoreNoteLayout() {
-        try {
-            var layout = getAppState().noteLayout;
-            if (!layout) return;
-            if (layout.width) notePanel.style.width = layout.width;
-            if (layout.height) notePanel.style.height = layout.height;
-            if (layout.left) {
-                notePanel.style.left = layout.left;
-                notePanel.style.right = 'auto';
-            }
-            if (layout.top) notePanel.style.top = layout.top;
-            requestAnimationFrame(clampNoteToBounds);
-        } catch (e) { }
+    // 立即执行一次（同步定位），再在下一帧和页面加载完成后各校正一次
+    layoutNotePanel();
+    requestAnimationFrame(layoutNotePanel);
+    window.addEventListener('load', layoutNotePanel);
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(layoutNotePanel);
     }
-
-    // 把备注面板严格限制在父容器（content-row）可见范围内
-    // 父容器本身就在 main 区域内（被侧边栏挤开），所以天然避开侧边栏
-    function clampNoteToBounds() {
-        var parent = notePanel.parentElement;
-        if (!parent) return;
-        var pw = parent.clientWidth;
-        var ph = parent.clientHeight;
-        var w = notePanel.offsetWidth;
-        var h = notePanel.offsetHeight;
-        // 优先使用 left 定位，不用 right
-        notePanel.style.right = 'auto';
-        var left = parseFloat(notePanel.style.left) || 0;
-        var top = parseFloat(notePanel.style.top) || 0;
-        // 严格不超出四边界（至少露出 80×30 像素，防止面板完全被拖走找不到）
-        left = Math.max(-w + 80, Math.min(left, pw - 80));
-        top = Math.max(-h + 30, Math.min(top, ph - 30));
-        notePanel.style.left = left + 'px';
-        notePanel.style.top = top + 'px';
-    }
-
-    // 拖拽（按住标题栏移动）
-    (function () {
-        var dragging = false;
-        var startX = 0, startY = 0;
-        var startLeft = 0, startTop = 0;
-
-        noteHeader.addEventListener('mousedown', function (e) {
-            if (e.target === noteArea) return;
-            dragging = true;
-            var rect = notePanel.getBoundingClientRect();
-            var parentRect = notePanel.parentElement.getBoundingClientRect();
-            startX = e.clientX;
-            startY = e.clientY;
-            startLeft = rect.left - parentRect.left;
-            startTop = rect.top - parentRect.top;
-            notePanel.style.left = startLeft + 'px';
-            notePanel.style.top = startTop + 'px';
-            notePanel.style.right = 'auto';
-            e.preventDefault();
-        });
-
-        document.addEventListener('mousemove', function (e) {
-            if (!dragging) return;
-            var parent = notePanel.parentElement;
-            var pw = parent.clientWidth;
-            var ph = parent.clientHeight;
-            var w = notePanel.offsetWidth;
-            var h = notePanel.offsetHeight;
-            var newLeft = startLeft + (e.clientX - startX);
-            var newTop = startTop + (e.clientY - startY);
-            // 严格不超出四边界
-            newLeft = Math.max(-w + 80, Math.min(newLeft, pw - 80));
-            newTop = Math.max(-h + 30, Math.min(newTop, ph - 30));
-            notePanel.style.left = newLeft + 'px';
-            notePanel.style.top = newTop + 'px';
-        });
-
-        document.addEventListener('mouseup', function () {
-            if (dragging) {
-                dragging = false;
-                clampNoteToBounds();
-                saveNoteLayout();
-            }
-        });
-    })();
-
-    // 缩放（右下角拖拽）
-    (function () {
-        var resizing = false;
-        var startX = 0, startY = 0;
-        var startW = 0, startH = 0;
-
-        noteResizeHandle.addEventListener('mousedown', function (e) {
-            resizing = true;
-            startX = e.clientX;
-            startY = e.clientY;
-            startW = notePanel.offsetWidth;
-            startH = notePanel.offsetHeight;
-            e.preventDefault();
-            e.stopPropagation();
-        });
-
-        document.addEventListener('mousemove', function (e) {
-            if (!resizing) return;
-            var newW = startW + (e.clientX - startX);
-            var newH = startH + (e.clientY - startY);
-            var minW = 100, maxW = 600;
-            var minH = 90, maxH = notePanel.parentElement.offsetHeight;
-            newW = Math.max(minW, Math.min(newW, maxW));
-            newH = Math.max(minH, Math.min(newH, maxH));
-            notePanel.style.width = newW + 'px';
-            notePanel.style.height = newH + 'px';
-        });
-
-        document.addEventListener('mouseup', function () {
-            if (resizing) {
-                resizing = false;
-                clampNoteToBounds();
-                saveNoteLayout();
-            }
-        });
-    })();
-
-    restoreNoteLayout();
-    // 无保存布局时，把 CSS 初始的 right 定位转成 left，便于后续拖拽统一用 left 计算
-    if (!getAppState().noteLayout) {
-        requestAnimationFrame(function () {
-            var parent = notePanel.parentElement;
-            var rect = notePanel.getBoundingClientRect();
-            var parentRect = parent.getBoundingClientRect();
-            notePanel.style.left = (rect.left - parentRect.left) + 'px';
-            notePanel.style.top = (rect.top - parentRect.top) + 'px';
-            notePanel.style.right = 'auto';
-        });
-    }
-    // 窗口缩放时自动把面板拉回可见范围
-    window.addEventListener('resize', function () {
-        clampNoteToBounds();
-    });
+    window.addEventListener('resize', layoutNotePanel);
 
     editor.addEventListener('paste', function (e) {
         e.preventDefault();
@@ -1927,7 +1804,7 @@ leftCol.style.flexShrink = '0';
             sidebarLockBtn.title = '收起侧边栏';
         }
         setAppState({ sidebarCollapsed: collapsed });
-        setTimeout(function () { clampNoteToBounds(); }, 300);
+        setTimeout(function () { layoutNotePanel(); }, 300);
     }
     // 初始化图标：JS 完全接管两个按钮的 innerHTML
     if (sidebarLockBtn) sidebarLockBtn.innerHTML = SVG_SIDEBAR_EXPANDED;
