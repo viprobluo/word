@@ -1024,11 +1024,17 @@ document.addEventListener('DOMContentLoaded', function () {
         transformPreserveBold(function (text) {
             if (!text) return text;
             text = text.replace(/\*\*/g, '');
-            text = text.replace(/#+/g, '\n\n');
+            // 只清理真正的 Markdown 标题（行首 # 后必须跟空格），
+            // 形如 #重疾险 的话题标签保留不动
+            text = text.replace(/^[ \t]{0,3}#{1,6}[ \t]+/gm, '');
+            // 引用块 > 引用内容 → ▎引用内容（行首，支持多层 >>）
+            text = text.replace(/^[ \t]{0,3}(?:>[ \t]?)+/gm, '▎');
             text = text.replace(/(\d+)\.\s+(.+)/g, '\n$1、$2\n\n');
             text = text.replace(/^[\s\uFEFF\xA0]*-/gm, '-')
                 .replace(/^(-.*)/gm, '$1\n');
             text = text.replace(/(\n\s*){2,}/g, '\n\n');
+            // 只有色条没有文字的空引用行一并去掉
+            text = text.replace(/^▎[ \t]*$/gm, '');
             text = text.replace(/\n+$/, '');
             return text;
         });
@@ -1823,9 +1829,80 @@ leftCol.style.flexShrink = '0';
     })();
 
     // ---------- 数据备份 / 恢复（PC 端侧边栏）----------
-    var BACKUP_PATH = 'D:\\BaiduSyncdisk\\WWW\\gitpage\\xzt项目\\数据备份';
+    var BACKUP_PATH = 'D:\\BaiduSyncdisk\\台式机\\WWW\\gitpage\\xzt项目\\数据备份';
 
-    function doExportBackup() {
+    // 用 IndexedDB 记住用户授权过的备份目录，
+    // 授权一次之后，点击备份直接写入文件，不再弹任何对话框
+    var BackupDirStore = (function () {
+        var dbPromise = null;
+
+        function openDB() {
+            if (dbPromise) return dbPromise;
+            dbPromise = new Promise(function (resolve, reject) {
+                var req = indexedDB.open('xzt_backup_store', 1);
+                req.onupgradeneeded = function () {
+                    if (!req.result.objectStoreNames.contains('handles')) {
+                        req.result.createObjectStore('handles');
+                    }
+                };
+                req.onsuccess = function () { resolve(req.result); };
+                req.onerror = function () { reject(req.error); };
+            });
+            return dbPromise;
+        }
+
+        function get(key) {
+            return openDB().then(function (db) {
+                return new Promise(function (resolve, reject) {
+                    var tx = db.transaction('handles', 'readonly');
+                    var r = tx.objectStore('handles').get(key);
+                    r.onsuccess = function () { resolve(r.result || null); };
+                    r.onerror = function () { reject(r.error); };
+                });
+            }).catch(function () { return null; });
+        }
+
+        function set(key, value) {
+            return openDB().then(function (db) {
+                return new Promise(function (resolve, reject) {
+                    var tx = db.transaction('handles', 'readwrite');
+                    tx.objectStore('handles').put(value, key);
+                    tx.oncomplete = function () { resolve(true); };
+                    tx.onerror = function () { reject(tx.error); };
+                });
+            }).catch(function () { return false; });
+        }
+
+        return { get: get, set: set };
+    })();
+
+    // 直接写入用户授权过的目录；返回 true 表示写文件成功
+    async function writeBackupFile(fileName, text, forceReselect) {
+        if (!window.showDirectoryPicker) return false;
+        var dirHandle = forceReselect ? null : await BackupDirStore.get('backupDir');
+        if (dirHandle) {
+            var perm = 'granted';
+            if (dirHandle.queryPermission) {
+                perm = await dirHandle.queryPermission({ mode: 'readwrite' });
+                if (perm !== 'granted' && dirHandle.requestPermission) {
+                    perm = await dirHandle.requestPermission({ mode: 'readwrite' });
+                }
+            }
+            if (perm !== 'granted') dirHandle = null;
+        }
+        if (!dirHandle) {
+            // 仅供首次使用（或权限被系统回收）时选择一次“数据备份”文件夹
+            dirHandle = await window.showDirectoryPicker({ mode: 'readwrite' });
+            await BackupDirStore.set('backupDir', dirHandle);
+        }
+        var fileHandle = await dirHandle.getFileHandle(fileName, { create: true });
+        var writable = await fileHandle.createWritable();
+        await writable.write(text);
+        await writable.close();
+        return true;
+    }
+
+    async function doExportBackup(forceReselect) {
         var raw = localStorage.getItem(STORAGE_KEY) || '{"docs":[]}';
         var data = null;
         try { data = JSON.parse(raw); } catch (e) { data = { docs: [] }; }
@@ -1841,9 +1918,19 @@ leftCol.style.flexShrink = '0';
             '_' + pad(d.getHours()) + pad(d.getMinutes()) + '.json';
         var jsonText = JSON.stringify(pkg, null, 2);
 
-        // 先把备份目录路径复制到剪切板，方便用户在弹框地址栏粘贴
-        copyToClipboardSafe(BACKUP_PATH);
+        // 首选：直接写入已授权的备份目录（无对话框）
+        try {
+            var ok = await writeBackupFile(fileName, jsonText, forceReselect);
+            if (ok) {
+                showAutoCloseAlert('备份完成 ✅');
+                return;
+            }
+        } catch (e) {
+            if (e && e.name === 'AbortError') return; // 用户取消了文件夹选择
+        }
 
+        // 回退（浏览器不支持 File System Access）：另存为 / 下载
+        copyToClipboardSafe(BACKUP_PATH);
         if (window.showSaveFilePicker) {
             window.showSaveFilePicker({
                 suggestedName: fileName,
@@ -1889,7 +1976,12 @@ leftCol.style.flexShrink = '0';
         reader.readAsText(file);
     }
 
-    if (sidebarBackupBtn) sidebarBackupBtn.addEventListener('click', doExportBackup);
+    if (sidebarBackupBtn) {
+        sidebarBackupBtn.addEventListener('click', function (e) {
+            // Shift + 点击 = 重新选择备份文件夹
+            doExportBackup(e.shiftKey);
+        });
+    }
     if (sidebarRestoreBtn && restoreFileInput) {
         sidebarRestoreBtn.addEventListener('click', function () {
             copyToClipboardSafe(BACKUP_PATH);
